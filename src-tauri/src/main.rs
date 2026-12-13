@@ -37,7 +37,25 @@ fn serial_open(
     let port = serialport::new(&port_name, 115200)
         .timeout(Duration::from_millis(250))
         .open()
-        .map_err(|error| error.to_string())?;
+        .map_err(|error| {
+            let text = error.to_string();
+            let normalized = text.to_lowercase();
+            if normalized.contains("access is denied")
+                || normalized.contains("access denied")
+                || normalized.contains("permission")
+            {
+                format!(
+                    "ACCESS_DENIED: COM портът {port_name} е зает от друга програма или е недостъпен. \
+Затворете другия serial terminal/monitor, издърпайте USB устройството за 2 секунди и опитайте отново."
+                )
+            } else if normalized.contains("not found") || normalized.contains("doesn't exist") {
+                format!(
+                    "PORT_NOT_FOUND: COM портът {port_name} вече не съществува. Натиснете ↻ и избирайте порта отново."
+                )
+            } else {
+                format!("SERIAL_OPEN_FAILED: {text}")
+            }
+        })?;
 
     let (tx, rx) = std::sync::mpsc::channel();
     let clone = port.try_clone()
