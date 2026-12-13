@@ -1,0 +1,30 @@
+{
+  "name": "sensor-observatory-tauri",
+  "version": "1.0.0",
+  "description": "",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "tauri dev",
+    "build": "tauri build",
+    "tauri": "tauri"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Neptune4918/sensor-observatory-tauri.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "bugs": {
+    "url": "https://github.com/Neptune4918/sensor-observatory-tauri/issues"
+  },
+  "homepage": "https://github.com/Neptune4918/sensor-observatory-tauri#readme",
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.1"
+  },
+  "dependencies": {
+    "@tauri-apps/api": "^2.13.0"
+  }
+}

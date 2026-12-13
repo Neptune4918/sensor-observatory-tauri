@@ -1,0 +1,134 @@
+#![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
+
+use std::io::{Read, Write};
+use std::sync::{Arc, Mutex};
+use std::thread;
+use std::time::Duration;
+
+use serialport::SerialPort;
+use tauri::Emitter;
+
+type SharedPort = Arc<Mutex<Option<Box<dyn SerialPort>>>>;
+
+#[tauri::command]
+fn serial_list() -> Result<Vec<String>, String> {
+    let ports = serialport::available_ports()
+        .map_err(|error| error.to_string())?;
+
+    Ok(ports
+        .into_iter()
+        .map(|port| port.port_name)
+        .collect())
+}
+
+#[tauri::command]
+fn serial_open(
+    port_name: String,
+    app: tauri::AppHandle,
+    state: tauri::State<'_, SharedPort>,
+) -> Result<(), String> {
+    {
+        let mut guard = state
+            .lock()
+            .map_err(|error| error.to_string())?;
+        *guard = None;
+    }
+
+    let port = serialport::new(&port_name, 115200)
+        .timeout(Duration::from_millis(250))
+        .open()
+        .map_err(|error| error.to_string())?;
+
+    let (tx, rx) = std::sync::mpsc::channel();
+    let clone = port.try_clone()
+        .map_err(|error| error.to_string())?;
+    {
+        let mut guard = state
+            .lock()
+            .map_err(|error| error.to_string())?;
+        *guard = Some(port);
+    }
+
+    let reader_app = app.clone();
+    thread::spawn(move || {
+        let mut reader = clone;
+        let mut buffer = [0u8; 1024];
+        let mut line_buffer = String::new();
+
+        loop {
+            match reader.read(&mut buffer) {
+                Ok(0) => thread::sleep(Duration::from_millis(20)),
+                Ok(count) => {
+                    line_buffer.push_str(&String::from_utf8_lossy(&buffer[..count]));
+                    loop {
+                        let line_end = line_buffer
+                            .find('\n')
+                            .or_else(|| line_buffer.find('\r'));
+                        let Some(index) = line_end else {
+                            break;
+                        };
+                        let line = line_buffer[..index].trim().to_string();
+                        line_buffer = line_buffer[index + 1..].to_string();
+                        if !line.is_empty() {
+                            let _ = reader_app.emit("serial:data", line);
+                        }
+                    }
+                }
+                Err(ref error) if error.kind() == std::io::ErrorKind::TimedOut => {}
+                Err(error) => {
+                    let _ = reader_app.emit("serial:status", format!("USB error: {error}"));
+                    break;
+                }
+            }
+        }
+        let _ = tx.send(());
+        let _ = rx.recv();
+    });
+
+    Ok(())
+}
+
+#[tauri::command]
+fn serial_close(state: tauri::State<'_, SharedPort>) -> Result<(), String> {
+    let mut guard = state
+        .lock()
+        .map_err(|error| error.to_string())?;
+    *guard = None;
+    Ok(())
+}
+
+#[tauri::command]
+fn serial_write(
+    text: String,
+    state: tauri::State<'_, SharedPort>,
+) -> Result<(), String> {
+    let mut guard = state
+        .lock()
+        .map_err(|error| error.to_string())?;
+    let port = guard
+        .as_mut()
+        .ok_or_else(|| "Serial port is not open".to_string())?;
+
+    let message = if text.ends_with('\n') {
+        text
+    } else {
+        format!("{text}\n")
+    };
+    port.write_all(message.as_bytes())
+        .map_err(|error| error.to_string())?;
+    port.flush()
+        .map_err(|error| error.to_string())
+}
+
+fn main() {
+    tauri::Builder::default()
+        .manage(Arc::new(Mutex::new(None)) as SharedPort)
+        .invoke_handler(tauri::generate_handler![
+            serial_list,
+            serial_open,
+            serial_close,
+            serial_write
+        ])
+        .run(tauri::generate_context!())
+        .expect("error while running Sensor Observatory");
+}
