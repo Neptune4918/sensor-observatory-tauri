@@ -2,6 +2,7 @@
 name = "sensor_observatory"
 version = "0.1.0"
 edition = "2024"
+default-run = "sensor_observatory"
 
 [dependencies]
 tauri = { version = "2", features = [] }

@@ -298,6 +298,14 @@
       transform: translateY(2px);
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
     }
+    .brass-btn:disabled,
+    .brass-btn[disabled] {
+      cursor: not-allowed;
+      filter: grayscale(1) brightness(0.62);
+      opacity: 0.58;
+      transform: none;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+    }
 
     /* ==========================================================================
        3. АНТИЧНИ ЖИВАЧНИ ТЕРМОМЕТРИ (3 ЕДНАКВИ КОЛОНИ БЕЗ ИЗРЯЗВАНЕ)
@@ -503,7 +511,7 @@
     }
   </style>
 </head>
-<body class="lamp-lit">
+<body class="lamp-lit power-off">
 
   <!-- ОСНОВНА МАХАГОНОВА ПРИБОРНА ДЪСКА ВЪРХУ ОРЕХОВАТА МАСА -->
   <div class="max-w-[1440px] mx-auto mahogany-board p-4 sm:p-6">
@@ -560,8 +568,7 @@
           </label>
           <div class="flex items-center gap-2">
             <select id="comPortSelect" class="brass-select min-w-[220px]">
-              <option value="sim">Вграден Симулатор (10 сек.)</option>
-              <option value="new_usb">Нов USB COM порт (CP2102)...</option>
+              <option value="">-- ИЗБЕРЕТЕ ПОРТ --</option>
             </select>
             <button id="btnRefreshPorts" class="brass-btn px-2.5 py-1.5" title="Обнови списъка с COM портове">
               ↻
@@ -575,11 +582,11 @@
         <!-- Главен месингов превключвател ЗАХРАНВАНЕ (свързва/разкача USB или симулатора) -->
         <div class="flex flex-col items-center gap-1 border-l border-[#5c3820] pl-3">
           <span class="text-[11px] tracking-widest text-[#ebd396] font-bold">ЗАХРАНВАНЕ</span>
-          <div class="knife-switch-housing" id="swMainPower" data-state="on" title="Включва захранването и свързва избрания USB COM порт">
+          <div class="knife-switch-housing" id="swMainPower" data-state="off" title="Включва захранването и свързва избрания USB COM порт">
             <div class="brass-collar"></div>
             <div class="brass-lever"></div>
           </div>
-          <span class="text-[10px] font-mono font-bold text-[#ebd396]" id="lblMainPower">ВКЛ</span>
+          <span class="text-[10px] font-mono font-bold text-[#ebd396]" id="lblMainPower">ИЗКЛ</span>
         </div>
 
         <!-- Превключвател за топла подсветка на скалите -->
@@ -594,9 +601,6 @@
 
         <!-- Бутони Тест импулс и Експорт CSV -->
         <div class="flex flex-col gap-1.5 border-l border-[#5c3820] pl-3">
-          <button id="btnTestPulse" class="brass-btn">
-            ⚡ ТЕСТ ИМПУЛС
-          </button>
           <button id="btnExportCsv" class="brass-btn">
             📜 ЕКСПОРТ CSV
           </button>
@@ -856,10 +860,11 @@
        ========================================================================== -->
   <script>
     const state = {
-      power: true,
-      mode: 'sim',
+      power: false,
+      mode: 'usb',
       serialPort: null,
       serialReader: null,
+      serialBuffer: '',
       authorizedPorts: [],
 
       sensors: {
@@ -1030,7 +1035,10 @@
     function setBarometerNeedle(prefix, hpaVal, minHpa = 940, maxHpa = 1050) {
       const needle = document.getElementById(`${prefix}_baroNeedle`);
       if (!needle) return;
-      const val = state.power && hpaVal !== null ? Math.max(minHpa, Math.min(maxHpa, hpaVal)) : minHpa;
+      const shouldUpdate = prefix === 'airport' || state.power;
+      const val = shouldUpdate && hpaVal !== null
+        ? Math.max(minHpa, Math.min(maxHpa, hpaVal))
+        : minHpa;
       const frac = (val - minHpa) / (maxHpa - minHpa);
       const deg = -135 + frac * 270;
       needle.style.transform = `rotate(${deg.toFixed(2)}deg)`;
@@ -1162,6 +1170,18 @@
       const m1865 = line.match(/MAX31865:\s*([+-]?\d+(?:\.\d+)?)\s*°?C/i);
       if (m1865) {
         state.sensors.max31865 = parseFloat(m1865[1]);
+        matched = true;
+      }
+
+      const genericTemp = line.match(/^([+-]?\d+(?:\.\d+)?)\s*°?C(?:\s*$)/i);
+      if (genericTemp) {
+        state.sensors.max31820 = parseFloat(genericTemp[1]);
+        matched = true;
+      }
+
+      const genericPressure = line.match(/^(\d+(?:\.\d+)?)\s*Pa\s*$/i);
+      if (genericPressure) {
+        state.sensors.pressureHpa = parseFloat(genericPressure[1]) / 100.0;
         matched = true;
       }
 
@@ -1460,14 +1480,14 @@
      */
     async function refreshAuthorizedComPorts() {
       const sel = document.getElementById('comPortSelect');
-      const savedPort = localStorage.getItem('observatory.selectedPort');
-      const currentVal = sel.value === 'sim' && savedPort ? savedPort : sel.value;
+      const currentVal = '';
 
       sel.innerHTML = '';
-      const sim = document.createElement('option');
-      sim.value = 'sim';
-      sim.textContent = 'Вграден Симулатор (10 сек.)';
-      sel.appendChild(sim);
+      const placeholder = document.createElement('option');
+      placeholder.value = '';
+      placeholder.textContent = '-- ИЗБЕРЕТЕ ПОРТ --';
+      placeholder.disabled = false;
+      sel.appendChild(placeholder);
 
       try {
         const ports = await window.__TAURI__.core.invoke('serial_list');
@@ -1487,20 +1507,17 @@
           'Грешка при откриване на COM портове';
       }
 
-      if ([...sel.options].some(o => o.value === currentVal)) {
-        sel.value = currentVal;
-      }
+      sel.value = '';
     }
 
     async function connectSelectedSource() {
       const selVal = document.getElementById('comPortSelect').value;
       const statusEl = document.getElementById('usbStatusText');
+      const refreshButton = document.getElementById('btnRefreshPorts');
 
-      if (selVal === 'sim') {
-        state.mode = 'sim';
-        document.getElementById('lampUsb').classList.remove('on');
-        statusEl.textContent = 'Режим: Автоматичен симулатор (10s)';
-        appendSerialLog('[СИСТЕМА] Включен вграден генератор на данни (10 сек. интервал).');
+      if (!selVal) {
+        statusEl.textContent = 'Изберете COM порт';
+        appendSerialLog('[СИСТЕМА] Не е избран COM порт.');
         return;
       }
 
@@ -1516,6 +1533,7 @@
         localStorage.setItem('observatory.selectedPort', selVal);
         state.mode = 'usb';
         document.getElementById('lampUsb').classList.add('on');
+        refreshButton.disabled = true;
         statusEl.textContent = `USB CP2102 СВЪРЗАН • ${selVal} • 115200 BAUD`;
         appendSerialLog(`[USB-UART] Портът ${selVal} е отворен на 115200 baud, 8N1.`);
       } catch (err) {
@@ -1529,8 +1547,11 @@
         }
         appendSerialLog(`[USB] Неуспешно свързване: ${message}`);
         document.getElementById('lampUsb').classList.remove('on');
+        updateAllLocalInstruments();
+        renderBothCharts();
+        refreshButton.disabled = false;
         state.serialPort = null;
-        state.mode = 'sim';
+        state.mode = 'usb';
       }
     }
 
@@ -1542,6 +1563,7 @@
         state.serialPort = null;
         state.serialReader = null;
       } catch (e) {}
+      document.getElementById('btnRefreshPorts').disabled = false;
       document.getElementById('lampUsb').classList.remove('on');
       document.getElementById('usbStatusText').textContent = 'Захранването е изключено';
     }
@@ -1687,6 +1709,21 @@
 
       await refreshAuthorizedComPorts();
 
+      // Startup always starts disconnected. Do not restore a serial connection
+      // or automatically open the previously selected COM port.
+      state.power = false;
+      state.mode = 'usb';
+      state.serialPort = null;
+      document.getElementById('swMainPower').dataset.state = 'off';
+      document.body.classList.remove('power-off');
+      document.body.classList.add('power-off');
+      document.getElementById('lblMainPower').textContent = 'ИЗКЛ';
+      document.getElementById('comPortSelect').value = '';
+      document.getElementById('btnRefreshPorts').disabled = false;
+      document.getElementById('usbStatusText').textContent =
+        'Изберете COM порт';
+      document.getElementById('lampUsb').classList.remove('on');
+
       // Превключвател ЗАХРАНВАНЕ / USB
       const swPower = document.getElementById('swMainPower');
       swPower.addEventListener('click', async () => {
@@ -1718,22 +1755,20 @@
       });
 
       document.getElementById('comPortSelect').addEventListener('change', async () => {
-        if (state.power) {
-          await disconnectSerialPort();
-          await connectSelectedSource();
+        const selected = document.getElementById('comPortSelect').value;
+        if (!selected) {
+          document.getElementById('usbStatusText').textContent =
+            'Изберете COM порт';
+        } else if (state.power) {
+          document.getElementById('usbStatusText').textContent =
+            `Избран ${selected} • натиснете превключвателя за свързване`;
+        } else {
+          document.getElementById('usbStatusText').textContent =
+            `Избран ${selected} • превключвателят е ИЗКЛ`;
         }
       });
 
       document.getElementById('btnRefreshPorts').addEventListener('click', refreshAuthorizedComPorts);
-      document.getElementById('btnTestPulse').addEventListener('click', () => {
-        if (state.power) {
-          const prevMode = state.mode;
-          state.mode = 'sim';
-          runSimulatorCycle();
-          state.mode = prevMode;
-        }
-      });
-
       document.getElementById('btnClearCharts').addEventListener('click', () => {
         state.history = [];
         document.getElementById('recordCounter').textContent = 'ЗАПИСИ НА ЛЕНТАТА: 0';
@@ -1770,19 +1805,7 @@
       document.getElementById('btnFetchMetar').addEventListener('click', fetchAirportMetar);
       window.addEventListener('resize', renderBothCharts);
 
-      // Начални показания + първи запис
-      parseSerialLine('MPL3115A2: +21.12 C, P 94856.50 Pa');
-      parseSerialLine('MAX31865: +19.42 C (R=107.48 Ohm)');
-      parseSerialLine('MAX31820: +20.93°C');
-      commitHistorySample();
-
       fetchAirportMetar();
-
-      setInterval(() => {
-        if (state.power && state.mode === 'sim') {
-          runSimulatorCycle();
-        }
-      }, 10000);
 
       setInterval(() => {
         if (state.power) fetchAirportMetar();
@@ -1791,9 +1814,15 @@
   </script>
   <script>
     if (window.__TAURI__?.event) {
+      window.__TAURI__.event.listen('serial:raw', (event) => {
+        const raw = String(event.payload || '').replace(/[\r\n]+$/, '');
+        if (raw) appendSerialLog(`[RX] ${raw}`);
+      });
       window.__TAURI__.event.listen('serial:data', (event) => {
         if (!state.power) return;
         parseSerialLine(event.payload);
+        clearTimeout(window.__serialHistoryTimer);
+        window.__serialHistoryTimer = setTimeout(commitHistorySample, 400);
       });
       window.__TAURI__.event.listen('serial:status', (event) => {
         appendSerialLog(`[USB] ${event.payload}`);

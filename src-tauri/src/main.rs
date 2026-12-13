@@ -34,8 +34,11 @@ fn serial_open(
         *guard = None;
     }
 
-    let port = serialport::new(&port_name, 115200)
+    let mut port = serialport::new(&port_name, 115200)
         .timeout(Duration::from_millis(250))
+        .data_bits(serialport::DataBits::Eight)
+        .stop_bits(serialport::StopBits::One)
+        .parity(serialport::Parity::None)
         .open()
         .map_err(|error| {
             let text = error.to_string();
@@ -57,9 +60,11 @@ fn serial_open(
             }
         })?;
 
-    let (tx, rx) = std::sync::mpsc::channel();
-    let clone = port.try_clone()
-        .map_err(|error| error.to_string())?;
+    port.write_all(b"CLR\r\n")
+        .map_err(|error| format!("SERIAL_RESET_FAILED: {error}"))?;
+    port.flush()
+        .map_err(|error| format!("SERIAL_RESET_FAILED: {error}"))?;
+
     {
         let mut guard = state
             .lock()
@@ -67,17 +72,29 @@ fn serial_open(
         *guard = Some(port);
     }
 
-    let reader_app = app.clone();
+    let reader_app = app;
+    let reader_state = state.inner().clone();
     thread::spawn(move || {
-        let mut reader = clone;
         let mut buffer = [0u8; 1024];
         let mut line_buffer = String::new();
-
         loop {
-            match reader.read(&mut buffer) {
+            let read_result = {
+                let mut guard = match reader_state.lock() {
+                    Ok(guard) => guard,
+                    Err(_) => break,
+                };
+                match guard.as_mut() {
+                    Some(reader) => reader.read(&mut buffer),
+                    None => break,
+                }
+            };
+
+            match read_result {
                 Ok(0) => thread::sleep(Duration::from_millis(20)),
                 Ok(count) => {
-                    line_buffer.push_str(&String::from_utf8_lossy(&buffer[..count]));
+                    let raw = String::from_utf8_lossy(&buffer[..count]).into_owned();
+                    let _ = reader_app.emit("serial:raw", raw.clone());
+                    line_buffer.push_str(&raw);
                     loop {
                         let line_end = line_buffer
                             .find('\n')
@@ -99,8 +116,6 @@ fn serial_open(
                 }
             }
         }
-        let _ = tx.send(());
-        let _ = rx.recv();
     });
 
     Ok(())
