@@ -5,6 +5,7 @@ use std::sync::{Arc, Mutex};
 use std::time::Duration;
 
 use serialport::SerialPort;
+use tauri_plugin_dialog::DialogExt;
 type SharedPort = Arc<Mutex<Option<Box<dyn SerialPort>>>>;
 
 #[tauri::command]
@@ -149,8 +150,47 @@ async fn metar_fetch(icao: String) -> Result<serde_json::Value, String> {
         .map_err(|error| error.to_string())
 }
 
+#[tauri::command]
+async fn save_csv(
+    app: tauri::AppHandle,
+    content: String,
+    suggested_name: String,
+) -> Result<Option<String>, String> {
+    let (sender, receiver) = std::sync::mpsc::channel();
+    app.dialog()
+        .file()
+        .set_title("Запиши лабораторния дневник")
+        .set_file_name(suggested_name)
+        .add_filter("CSV файл", &["csv"])
+        .save_file(move |file_path| {
+            let result = match file_path {
+                Some(file_path) => file_path
+                    .into_path()
+                    .map_err(|error| error.to_string())
+                    .and_then(|path| {
+                        std::fs::write(&path, content.as_bytes())
+                            .map_err(|error| error.to_string())?;
+                        Ok(Some(
+                            path.file_name()
+                                .unwrap_or_default()
+                                .to_string_lossy()
+                                .into_owned(),
+                        ))
+                    }),
+                None => Ok(None),
+            };
+            let _ = sender.send(result);
+        });
+
+    tauri::async_runtime::spawn_blocking(move || receiver.recv())
+        .await
+        .map_err(|error| error.to_string())?
+        .map_err(|error| error.to_string())?
+}
+
 fn main() {
     tauri::Builder::default()
+        .plugin(tauri_plugin_dialog::init())
         .manage(Arc::new(Mutex::new(None)) as SharedPort)
         .invoke_handler(tauri::generate_handler![
             serial_list,
@@ -158,7 +198,8 @@ fn main() {
             serial_close,
             serial_write,
             serial_read,
-            metar_fetch
+            metar_fetch,
+            save_csv
         ])
         .run(tauri::generate_context!())
         .expect("error while running Sensor Observatory");

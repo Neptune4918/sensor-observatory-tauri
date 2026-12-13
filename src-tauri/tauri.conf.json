@@ -7,7 +7,7 @@
     "frontendDist": "../src",
     "devUrl": null,
     "beforeDevCommand": null,
-    "beforeBuildCommand": null
+    "beforeBuildCommand": "npm run build:css"
   },
   "app": {
     "withGlobalTauri": true,

@@ -3,316 +3,329 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Метеорологична Обсерватория // PIC16F18325</title>
+  <title>Лабораторен Измервателен Пулт — PIC16F18325</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Courier+Prime:wght@400;700&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
-  <script src="https://cdn.tailwindcss.com"></script>
-
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <link href="./tailwind.generated.css" rel="stylesheet">
   <style>
-    /* ==========================================================================
-       1. АНТИЧНА ОРЕХОВА МАСА И ВИКТОРИАНСКИ МАТЕРИАЛИ (SKEUOMORPHISM 1890-1920)
-       ========================================================================== */
     :root {
-      --walnut-dark: #1d110a;
-      --walnut-mid: #382012;
-      --walnut-warm: #4d2c18;
-      --brass-bright: #ebd18d;
-      --brass-mid: #b89242;
-      --brass-dark: #5e4416;
-      --parchment-light: #f6eed8;
-      --parchment-mid: #e6d7b5;
-      --parchment-dark: #cbb689;
-      --ink-sepia: #291d12;
-      --mercury-crimson: #b81d18;
+      --brass-hi: #f7e4a6;
+      --brass-mid: #c5973b;
+      --brass-low: #5c3f0d;
+      --parchment-center: #fbf4e2;
+      --parchment-edge: #d8c08e;
+      --ink-dark: #211508;
     }
 
     * {
       box-sizing: border-box;
-      user-select: none;
-    }
-
-    /* Повърхност на масивна орехова/махагонова маса с дървесни нишки */
-    body {
-      margin: 0;
-      padding: 14px;
-      min-height: 100vh;
-      color: #f3e8d2;
-      font-family: 'Cormorant Garamond', Georgia, serif;
-      background-color: #24140b;
-      background-image:
-        radial-gradient(ellipse at 50% 18%, rgba(255, 204, 130, 0.16) 0%, rgba(15, 8, 4, 0.72) 85%),
-        repeating-linear-gradient(
-          2deg,
-          rgba(18, 9, 4, 0.28) 0px,
-          rgba(18, 9, 4, 0.28) 2px,
-          transparent 2px,
-          transparent 7px,
-          rgba(88, 49, 25, 0.18) 7px,
-          rgba(88, 49, 25, 0.18) 11px
-        ),
-        linear-gradient(
-          180deg,
-          #3b2112 0%,
-          #2b170c 24%,
-          #3e2313 24.4%,
-          #2e190d 52%,
-          #422514 52.5%,
-          #29160b 78%,
-          #381f11 78.4%,
-          #1f1008 100%
-        );
-      box-shadow: inset 0 0 90px rgba(0, 0, 0, 0.85);
-    }
-
-    /* Махагонова приборна дъска / поставка */
-    .mahogany-board {
-      background:
-        repeating-linear-gradient(
-          90deg,
-          rgba(0, 0, 0, 0.12) 0px,
-          rgba(0, 0, 0, 0.12) 1px,
-          transparent 1px,
-          transparent 5px
-        ),
-        linear-gradient(165deg, #4b2816 0%, #331a0d 45%, #231108 100%);
-      border: 3px solid #694127;
-      border-bottom-color: #170b04;
-      border-right-color: #1c0e06;
-      border-radius: 12px;
-      box-shadow:
-        0 22px 45px rgba(0, 0, 0, 0.85),
-        0 6px 14px rgba(0, 0, 0, 0.7),
-        inset 0 1px 1px rgba(255, 215, 165, 0.25),
-        inset 0 -3px 8px rgba(0, 0, 0, 0.75);
-      position: relative;
-    }
-
-    /* Вдлъбната секция с месингов кант */
-    .antique-recess {
-      background:
-        radial-gradient(circle at 50% 0%, rgba(255, 224, 170, 0.05), transparent 75%),
-        linear-gradient(180deg, #211108 0%, #2d180c 100%);
-      border: 2px solid #160a04;
-      border-bottom-color: #5c3820;
-      border-right-color: #4f2f1a;
-      border-radius: 10px;
-      box-shadow:
-        inset 0 5px 15px rgba(0, 0, 0, 0.82),
-        0 1px 0 rgba(255, 215, 160, 0.12);
-      position: relative;
-    }
-
-    /* Месингови винтове с шлиц */
-    .brass-screw {
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 32% 32%, #fff0bd 0%, #c79f46 52%, #593f11 100%);
-      box-shadow:
-        0 2px 4px rgba(0, 0, 0, 0.85),
-        inset 0 1px 1px rgba(255, 255, 255, 0.65);
-      position: absolute;
-      z-index: 15;
-    }
-    .brass-screw::after {
-      content: '';
-      position: absolute;
-      top: 50%;
-      left: 16%;
-      width: 68%;
-      height: 2px;
-      background: #362507;
-      transform: translateY(-50%) rotate(var(--rot, 35deg));
-      box-shadow: 0 1px 0 rgba(255, 238, 185, 0.45);
-    }
-    .brass-screw.tl { top: 8px; left: 8px; --rot: 25deg; }
-    .brass-screw.tr { top: 8px; right: 8px; --rot: -40deg; }
-    .brass-screw.bl { bottom: 8px; left: 8px; --rot: 62deg; }
-    .brass-screw.br { bottom: 8px; right: 8px; --rot: -22deg; }
-
-    /* Гравирана месингова табелка */
-    .brass-plaque {
-      background: linear-gradient(180deg, #e5c675 0%, #b58d3b 50%, #8c6821 100%);
-      border: 1px solid #4a350d;
-      border-top-color: #fff2c2;
-      box-shadow:
-        0 3px 6px rgba(0, 0, 0, 0.75),
-        inset 0 1px 0 rgba(255, 255, 255, 0.5);
-      color: #211505;
-      font-family: 'Playfair Display', serif;
-      font-weight: 800;
-      text-shadow: 0 1px 0 rgba(255, 240, 195, 0.55);
-      letter-spacing: 0.08em;
-      padding: 4px 14px;
-      border-radius: 4px;
-      font-size: 0.82rem;
-      text-transform: uppercase;
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    /* Тъмна гравирана табелка */
-    .dark-brass-plate {
-      background: linear-gradient(180deg, #24160b 0%, #140b05 100%);
-      border: 1.5px solid #9e7932;
-      box-shadow:
-        inset 0 2px 5px rgba(0, 0, 0, 0.9),
-        0 2px 5px rgba(0, 0, 0, 0.75);
-      color: #ebd396;
-      font-family: 'Playfair Display', serif;
-      letter-spacing: 0.07em;
-      padding: 4px 12px;
-      border-radius: 5px;
     }
 
     /* ==========================================================================
-       2. МЕСИНГОВИ ПРЕВКЛЮЧВАТЕЛИ, КОМ ПОРТ СЕЛЕКТОР И БУТОНИ
+       1. МАСИВНА ПОЛИРАНА ОРЕХОВА ДЪРВЕНА МАСА (ДЪЛБОК SKEUOMORPHISM)
        ========================================================================== */
-    .knife-switch-housing {
-      width: 42px;
-      height: 62px;
-      background: radial-gradient(circle, #3d2814 0%, #1a0f07 100%);
-      border: 2.5px solid #b58d3b;
-      border-radius: 8px;
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: 'Playfair Display', Georgia, serif;
+      color: #f3e6cc;
+      background-color: #211006;
+      background-image:
+        radial-gradient(ellipse at 50% 10%, rgba(145, 82, 36, 0.36) 0%, rgba(12, 5, 2, 0.92) 100%),
+        repeating-linear-gradient(
+          90deg,
+          rgba(14, 6, 2, 0.32) 0px,
+          rgba(14, 6, 2, 0.32) 2px,
+          transparent 2px,
+          transparent 9px,
+          rgba(88, 46, 19, 0.25) 9px,
+          rgba(88, 46, 19, 0.25) 17px,
+          transparent 17px,
+          transparent 31px
+        ),
+        repeating-linear-gradient(
+          89deg,
+          rgba(46, 22, 9, 0.48) 0px,
+          rgba(72, 36, 14, 0.48) 42px,
+          rgba(28, 13, 5, 0.55) 88px,
+          rgba(60, 30, 12, 0.48) 140px
+        );
+      padding: 14px;
+      overflow-x: hidden;
+    }
+
+    /* Основен тежък чугунено-махагонов корпус на апаратурата */
+    .cabinet-chassis {
+      max-width: 1400px;
+      margin: 0 auto;
+      background:
+        radial-gradient(circle at 50% 0%, rgba(255, 224, 165, 0.08), transparent 65%),
+        repeating-linear-gradient(
+          0deg,
+          rgba(0, 0, 0, 0.16) 0px,
+          rgba(0, 0, 0, 0.16) 1px,
+          transparent 1px,
+          transparent 4px
+        ),
+        linear-gradient(155deg, #3a1f0f 0%, #241207 52%, #140903 100%);
+      border: 4px solid #a87e30;
+      border-radius: 18px;
       box-shadow:
-        0 5px 10px rgba(0, 0, 0, 0.85),
-        inset 0 2px 6px rgba(0, 0, 0, 0.9);
+        0 34px 70px rgba(0, 0, 0, 0.95),
+        0 10px 22px rgba(0, 0, 0, 0.85),
+        inset 0 2px 4px rgba(255, 234, 180, 0.38),
+        inset 0 -4px 10px rgba(0, 0, 0, 0.9);
+      padding: 18px;
       position: relative;
-      cursor: pointer;
+    }
+
+    /* Вдлъбнат инструментален отсек със скосен месингов кант */
+    .instrument-bay {
+      background:
+        radial-gradient(circle at 50% 25%, rgba(62, 34, 17, 0.78), rgba(16, 8, 3, 0.95));
+      border: 2.5px solid #8a6523;
+      border-radius: 13px;
+      padding: 15px;
+      box-shadow:
+        inset 0 6px 18px rgba(0, 0, 0, 0.92),
+        inset 0 -2px 5px rgba(255, 215, 145, 0.08),
+        0 2px 0 rgba(255, 220, 155, 0.16);
+      position: relative;
+    }
+
+    /* Релефна гравирана месингова табелка с нитове */
+    .brass-plate {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      background: linear-gradient(180deg, #f3dc9b 0%, #c89b40 48%, #91671b 100%);
+      color: #1f1304;
+      font-family: 'Cinzel', serif;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      border: 1.5px solid #422d08;
+      border-radius: 5px;
+      padding: 4px 12px;
+      box-shadow:
+        0 4px 8px rgba(0, 0, 0, 0.75),
+        inset 0 1px 0 rgba(255, 250, 225, 0.85),
+        inset 0 -1px 2px rgba(55, 36, 5, 0.6);
+      text-shadow: 0 1px 0 rgba(255, 248, 210, 0.6);
+      position: relative;
+    }
+    .brass-plate::before,
+    .brass-plate::after {
+      content: '';
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #fff3c4, #6e4e12);
+      border: 0.6px solid #2b1c04;
+      flex-shrink: 0;
+    }
+
+    /* Винтове с шлиц в ъглите на панелите */
+    .slotted-screw {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #f7e3a4, #ab802d 65%, #3d2907 100%);
+      border: 1px solid #241703;
+      box-shadow: 0 2px 3px rgba(0, 0, 0, 0.85), inset 0 1px 1px rgba(255, 255, 255, 0.5);
+      position: relative;
+      flex-shrink: 0;
+    }
+    .slotted-screw::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 2px;
+      right: 2px;
+      height: 1.8px;
+      background: #241703;
+      transform: translateY(-50%) rotate(-34deg);
+    }
+
+    /* ==========================================================================
+       2. ФАСЕТИРАНИ СТЪКЛЕНИ СИГНАЛНИ ЛАМПИ (JEWEL PILOT LAMPS)
+       ========================================================================== */
+    .pilot-lamp-unit {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 6px 10px;
+      background: linear-gradient(180deg, rgba(35, 19, 8, 0.85), rgba(14, 7, 2, 0.95));
+      border: 1.5px solid #75531a;
+      border-radius: 9px;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.85), 0 1px 0 rgba(255, 224, 160, 0.12);
+    }
+
+    .jewel-bezel {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: conic-gradient(from 25deg, #755315, #f5df9c, #a87c2b, #4d350a, #ebd189, #755315);
+      padding: 4px;
+      box-shadow:
+        0 3px 6px rgba(0, 0, 0, 0.9),
+        inset 0 1px 1px rgba(255, 248, 220, 0.7);
       display: flex;
       align-items: center;
       justify-content: center;
     }
 
-    .brass-collar {
-      width: 24px;
-      height: 24px;
+    .jewel-lens {
+      width: 100%;
+      height: 100%;
       border-radius: 50%;
-      background: conic-gradient(from 0deg, #f3da96, #7a591c, #ffe8a8, #634612, #f3da96);
-      border: 1px solid #362406;
-      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.85);
+      border: 1px solid #1f1404;
+      position: relative;
+      transition: all 0.16s ease;
+      overflow: hidden;
     }
 
-    .brass-lever {
-      width: 9px;
-      height: 29px;
-      background: linear-gradient(90deg, #7d5b1c 0%, #fff0bd 45%, #694a12 100%);
-      border-radius: 5px;
-      position: absolute;
-      left: 50%;
-      top: 50%;
-      transform-origin: center bottom;
-      transform: translate(-50%, -95%);
-      box-shadow: 0 -5px 8px rgba(0, 0, 0, 0.7);
-      transition: transform 0.16s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-    .brass-lever::after {
+    /* Фасетиран диамантен отблясък върху стъклото на лампата */
+    .jewel-lens::before {
       content: '';
       position: absolute;
-      top: -5px;
-      left: -2.5px;
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      background: radial-gradient(circle at 35% 30%, #6e6862 0%, #1c1917 65%, #080706 100%);
-      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.85);
+      inset: 0;
+      background:
+        conic-gradient(from 0deg, rgba(255,255,255,0.22) 0deg 30deg, transparent 30deg 90deg, rgba(255,255,255,0.18) 90deg 120deg, transparent 120deg 210deg, rgba(255,255,255,0.2) 210deg 240deg, transparent 240deg 360deg);
+      pointer-events: none;
     }
-    .knife-switch-housing[data-state="off"] .brass-lever {
-      transform-origin: center top;
-      transform: translate(-50%, -5%);
-      box-shadow: 0 6px 9px rgba(0, 0, 0, 0.85);
-    }
-
-    /* Стъклена сигнална лампа в месингова фасунга */
-    .jewel-lamp {
-      width: 18px;
-      height: 18px;
-      border-radius: 50%;
-      border: 2.5px solid #b58d3b;
-      background: #24140e;
-      box-shadow:
-        inset 0 2px 5px rgba(0, 0, 0, 0.95),
-        0 2px 4px rgba(0, 0, 0, 0.8);
-      position: relative;
-      transition: all 0.2s ease;
-    }
-    .jewel-lamp::after {
+    .jewel-lens::after {
       content: '';
       position: absolute;
       top: 2px;
-      left: 3px;
-      width: 5px;
+      left: 4px;
+      width: 7px;
       height: 4px;
       border-radius: 50%;
-      background: rgba(255, 255, 255, 0.5);
-    }
-    .jewel-lamp.emerald.on {
-      background: radial-gradient(circle at 40% 35%, #d6ffdc 0%, #27c947 55%, #0c5e1b 100%);
-      box-shadow: 0 0 12px #36e857, 0 0 24px rgba(54, 232, 87, 0.55);
-    }
-    .jewel-lamp.amber.on {
-      background: radial-gradient(circle at 40% 35%, #fff5c7 0%, #ff9d1c 55%, #8f4b00 100%);
-      box-shadow: 0 0 12px #ff9d1c, 0 0 24px rgba(255, 157, 28, 0.6);
+      background: rgba(255, 255, 255, 0.65);
+      transform: rotate(-25deg);
+      pointer-events: none;
     }
 
-    .brass-select {
-      background: linear-gradient(180deg, #26160b 0%, #140b05 100%);
-      border: 1.5px solid #b58d3b;
-      color: #ebd396;
-      font-family: 'Courier Prime', monospace;
-      font-size: 0.82rem;
-      padding: 6px 10px;
-      border-radius: 5px;
-      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.9), 0 2px 4px rgba(0, 0, 0, 0.7);
-      cursor: pointer;
+    /* Изключени състояния (тъмно фасетирано стъкло) */
+    .jewel-amber {
+      background: radial-gradient(circle at 40% 35%, #5c3e0c 0%, #2e1d04 75%, #170e01 100%);
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.9);
     }
-    .brass-select option {
-      background: #f4ebd4;
-      color: #241505;
+    .jewel-green {
+      background: radial-gradient(circle at 40% 35%, #0e4d26 0%, #062913 75%, #021409 100%);
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.9);
     }
-    .brass-select:focus {
-      outline: none;
-      border-color: #ffe299;
+    .jewel-red {
+      background: radial-gradient(circle at 40% 35%, #5e110e 0%, #300605 75%, #170202 100%);
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.9);
     }
 
-    .brass-btn {
-      background: linear-gradient(180deg, #dfbe6f 0%, #a88032 60%, #7d5b1c 100%);
-      border: 1px solid #3d2a08;
-      border-top-color: #fff2c4;
-      color: #1f1304;
-      font-family: 'Playfair Display', serif;
-      font-weight: 700;
-      text-shadow: 0 1px 0 rgba(255, 244, 204, 0.55);
-      padding: 6px 13px;
-      border-radius: 5px;
+    /* Включени светещи състояния с нажежена нишка */
+    .jewel-amber.lit {
+      background: radial-gradient(circle at 45% 45%, #fff7cc 0%, #ffbe2e 42%, #c97300 85%, #7a3e00 100%);
       box-shadow:
-        0 4px 7px rgba(0, 0, 0, 0.8),
-        inset 0 1px 0 rgba(255, 255, 255, 0.45);
-      cursor: pointer;
-      transition: transform 0.07s ease, filter 0.15s ease;
-      font-size: 0.8rem;
-      letter-spacing: 0.04em;
+        0 0 14px 4px rgba(255, 185, 40, 0.85),
+        0 0 28px 8px rgba(255, 150, 15, 0.45),
+        inset 0 0 6px #ffffff;
     }
-    .brass-btn:hover {
-      filter: brightness(1.08);
+    .jewel-green.lit {
+      background: radial-gradient(circle at 45% 45%, #d6ffe6 0%, #28e06b 42%, #0d8a3a 85%, #05471c 100%);
+      box-shadow:
+        0 0 14px 4px rgba(40, 224, 107, 0.85),
+        0 0 28px 8px rgba(20, 185, 80, 0.45),
+        inset 0 0 6px #ffffff;
     }
-    .brass-btn:active {
-      transform: translateY(2px);
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
-    }
-    .brass-btn:disabled,
-    .brass-btn[disabled] {
-      cursor: not-allowed;
-      filter: grayscale(1) brightness(0.62);
-      opacity: 0.58;
-      transform: none;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.8);
+    .jewel-red.lit {
+      background: radial-gradient(circle at 45% 45%, #ffe0de 0%, #ff3b30 42%, #b8120a 85%, #660602 100%);
+      box-shadow:
+        0 0 16px 5px rgba(255, 59, 48, 0.92),
+        0 0 32px 10px rgba(235, 30, 20, 0.5),
+        inset 0 0 6px #ffffff;
     }
 
     /* ==========================================================================
-       3. АНТИЧНИ ЖИВАЧНИ ТЕРМОМЕТРИ (3 ЕДНАКВИ КОЛОНИ БЕЗ ИЗРЯЗВАНЕ)
+       3. МЕХАНИЧНИ ПРЕВКЛЮЧВАТЕЛИ (ШАЛТЕРИ С ЧЕРНА БАКЕЛИТЕНА ТОПКА)
+       ========================================================================== */
+    .toggle-housing {
+      width: 46px;
+      height: 70px;
+      background: linear-gradient(180deg, #160c04 0%, #2b1709 100%);
+      border: 2.5px solid #bd913d;
+      border-radius: 10px;
+      box-shadow:
+        inset 0 5px 12px rgba(0, 0, 0, 0.95),
+        0 3px 6px rgba(0, 0, 0, 0.78);
+      position: relative;
+      cursor: pointer;
+      user-select: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .toggle-bushing {
+      width: 25px;
+      height: 25px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 35%, #f7e3a1, #b88a34 65%, #573b0b 100%);
+      border: 1.5px solid #362204;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.9);
+      position: relative;
+      z-index: 2;
+    }
+
+    .toggle-shaft {
+      position: absolute;
+      left: 50%;
+      width: 7px;
+      height: 21px;
+      margin-left: -3.5px;
+      background: linear-gradient(90deg, #7a5616, #f5df9c 45%, #87611a);
+      border-radius: 3.5px;
+      z-index: 3;
+      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+      pointer-events: none;
+    }
+
+    .toggle-knob {
+      position: absolute;
+      left: 50%;
+      width: 18px;
+      height: 18px;
+      margin-left: -9px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 30%, #616161 0%, #222222 55%, #080808 100%);
+      border: 1px solid #050505;
+      z-index: 4;
+      transition: all 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+      pointer-events: none;
+    }
+
+    .toggle-housing[data-on="false"] .toggle-shaft {
+      top: 33px;
+      box-shadow: 0 3px 4px rgba(0, 0, 0, 0.88);
+    }
+    .toggle-housing[data-on="false"] .toggle-knob {
+      top: 45px;
+      box-shadow: 0 5px 7px rgba(0, 0, 0, 0.95);
+    }
+
+    .toggle-housing[data-on="true"] .toggle-shaft {
+      top: 12px;
+      box-shadow: 0 -2px 4px rgba(0, 0, 0, 0.72);
+    }
+    .toggle-housing[data-on="true"] .toggle-knob {
+      top: 3px;
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.88);
+    }
+
+    /* ==========================================================================
+       4. ТРИ ЦВЕТНИ ЖИВАЧНИ ТЕРМОМЕТЪРА (-5°C до +40°C през 1°C)
+          MAX31820 = ЧЕРВЕН | MPL3115A2 = СИН | MAX31865 = ЗЕЛЕН
        ========================================================================== */
     .thermo-grid-3 {
       display: grid;
@@ -321,7 +334,7 @@
       width: 100%;
     }
 
-    @media (max-width: 560px) {
+    @media (max-width: 620px) {
       .thermo-grid-3 {
         grid-template-columns: 1fr;
       }
@@ -330,15 +343,15 @@
     .thermo-plaque {
       min-width: 0;
       background:
-        repeating-linear-gradient(0deg, rgba(0,0,0,0.08) 0px, rgba(0,0,0,0.08) 1px, transparent 1px, transparent 4px),
-        linear-gradient(160deg, #572f19 0%, #381c0e 55%, #241007 100%);
-      border: 2px solid #8c6827;
-      border-bottom-color: #1a0c05;
-      border-radius: 10px;
-      padding: 10px 8px 10px 8px;
+        repeating-linear-gradient(0deg, rgba(0, 0, 0, 0.1) 0px, rgba(0, 0, 0, 0.1) 1px, transparent 1px, transparent 4px),
+        linear-gradient(160deg, #593019 0%, #381c0d 55%, #210f06 100%);
+      border: 2.5px solid #96702b;
+      border-bottom-color: #170a03;
+      border-radius: 12px;
+      padding: 11px 8px;
       box-shadow:
-        0 12px 24px rgba(0, 0, 0, 0.82),
-        inset 0 1px 1px rgba(255, 215, 165, 0.25);
+        0 14px 26px rgba(0, 0, 0, 0.86),
+        inset 0 1px 1px rgba(255, 220, 170, 0.28);
       display: flex;
       flex-direction: column;
       align-items: center;
@@ -346,1499 +359,2586 @@
     }
 
     .thermo-scale-backing {
-      width: 100%;
-      max-width: 146px;
-      height: 280px;
+      width: 146px;
+      height: 290px;
+      flex-shrink: 0;
       background:
-        radial-gradient(circle at 50% 45%, #faf2dc 0%, #ead9b5 72%, #cfb98c 100%);
-      border: 3px solid #9e7932;
+        radial-gradient(circle at 50% 45%, #fbf3de 0%, #ecdab5 72%, #cfb787 100%);
+      border: 3px solid #a37d34;
       border-radius: 40px 40px 26px 26px;
       box-shadow:
-        inset 0 3px 10px rgba(56, 38, 12, 0.45),
-        0 5px 12px rgba(0, 0, 0, 0.85);
+        inset 0 4px 12px rgba(56, 38, 12, 0.5),
+        0 6px 14px rgba(0, 0, 0, 0.88);
       position: relative;
       overflow: hidden;
       padding: 4px;
       transition: filter 0.35s ease, box-shadow 0.35s ease;
     }
 
-    /* Топла лампа с нажежаема жичка при включена подсветка */
-    body.lamp-lit .thermo-scale-backing,
-    body.lamp-lit .round-dial-parchment {
+    .mercury-glass-tube {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      top: 23px;
+      width: 13px;
+      height: 225px;
+      background: rgba(255, 255, 255, 0.45);
+      border: 1.5px solid #594938;
+      border-bottom: none;
+      border-radius: 6.5px 6.5px 0 0;
+      overflow: hidden;
+      z-index: 2;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.18);
+    }
+
+    /* Плътен едноцветен стълб (червен, син или зелен) */
+    .mercury-liquid-bar {
+      position: absolute;
+      bottom: 0;
+      left: 1.5px;
+      right: 1.5px;
+      height: 0px;
+      background-color: var(--liquid-color, #c81d18);
+      transition: height 0.65s cubic-bezier(0.25, 1, 0.5, 1);
+      z-index: 3;
+    }
+
+    /* Стъклено балонче отдолу в съответния цвят */
+    .mercury-bulb-cap {
+      position: absolute;
+      left: 50%;
+      top: 245px;
+      transform: translateX(-50%);
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background-color: var(--liquid-color, #c81d18);
+      border: 1.5px solid #4a3b2c;
       box-shadow:
-        inset 0 0 28px rgba(255, 184, 77, 0.65),
-        inset 0 4px 14px rgba(41, 27, 8, 0.45),
-        0 0 16px rgba(255, 190, 92, 0.25);
-      filter: brightness(1.06) saturate(1.08);
+        0 3px 5px rgba(0, 0, 0, 0.48),
+        inset -2px -2px 5px rgba(0, 0, 0, 0.35),
+        inset 2px 2px 4px rgba(255, 255, 255, 0.32);
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    .mercury-brass-strap {
+      position: absolute;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 22px;
+      height: 5px;
+      border-radius: 1.5px;
+      background: linear-gradient(180deg, #f0d794, #b08430);
+      border: 1px solid #47320a;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+      z-index: 5;
+      pointer-events: none;
+    }
+
+    /* ==========================================================================
+       5. КРЪГЛИ ЦИФЕРБЛАТИ (БАРОМЕТРИ, ХИГРОМЕТЪР, КОМПАС)
+       ========================================================================== */
+    .brass-bezel-dial {
+      border-radius: 50%;
+      background:
+        conic-gradient(from 35deg, #87611b, #f7e2a1, #b88932, #5e410d, #eed48c, #87611b);
+      padding: 12px;
+      box-shadow:
+        0 16px 32px rgba(0, 0, 0, 0.9),
+        inset 0 2px 4px rgba(255, 250, 225, 0.72),
+        inset 0 -3px 7px rgba(42, 27, 4, 0.92);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .dial-face-parchment {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      background: radial-gradient(circle at 48% 44%, #fbf4e2 0%, #eedcb8 74%, #d2b987 100%);
+      border: 2.5px solid #4f370d;
+      box-shadow: inset 0 6px 18px rgba(40, 24, 6, 0.58);
+      position: relative;
+      overflow: hidden;
+      transition: filter 0.35s ease, box-shadow 0.35s ease;
     }
 
     .glass-sheen {
       position: absolute;
       inset: 0;
-      pointer-events: none;
       background: linear-gradient(
-        125deg,
-        rgba(255, 255, 255, 0.34) 0%,
-        rgba(255, 255, 255, 0.09) 36%,
-        rgba(255, 255, 255, 0.0) 38%,
-        rgba(255, 255, 255, 0.05) 100%
+        130deg,
+        rgba(255, 255, 255, 0.25) 0%,
+        rgba(255, 255, 255, 0.05) 38%,
+        rgba(255, 255, 255, 0) 42%
       );
+      pointer-events: none;
       z-index: 10;
     }
 
-    .engraved-readout {
-      background: linear-gradient(180deg, #1b1108 0%, #0f0804 100%);
-      border: 1.5px solid #9e7932;
-      border-radius: 4px;
-      padding: 3px 8px;
-      font-family: 'Courier Prime', monospace;
-      font-weight: 700;
-      font-size: 1.05rem;
-      color: #f7df9e;
-      text-shadow: 0 0 6px rgba(247, 223, 158, 0.35);
-      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.95);
-      letter-spacing: 0.04em;
-      white-space: nowrap;
+    /* Топла кехлибарена подсветка с нажежена нишка */
+    body.backlight-on .thermo-scale-backing,
+    body.backlight-on .dial-face-parchment {
+      filter: brightness(1.06) sepia(0.18) saturate(1.22);
+      box-shadow:
+        inset 0 0 28px rgba(255, 175, 50, 0.74),
+        0 0 20px rgba(255, 165, 45, 0.38);
     }
 
     /* ==========================================================================
-       4. КРЪГЛИ БАРОМЕТРИ, ХИГРОМЕТЪР И КОМПАС
+       6. ВДЛЪБНАТИ ДИГИТАЛНИ ПРОЗОРЧЕТА С МЕСИНГОВА РАМКА
        ========================================================================== */
-    .round-instrument-housing {
-      position: relative;
-      border-radius: 50%;
-      padding: 12px;
-      background: conic-gradient(
-        from 35deg,
-        #8a6521 0deg,
-        #f2d88f 48deg,
-        #9e7629 115deg,
-        #5e4210 175deg,
-        #e8cb7d 230deg,
-        #8c6620 295deg,
-        #8a6521 360deg
-      );
+    .nixie-readout {
+      font-family: 'Share Tech Mono', monospace;
+      background: linear-gradient(180deg, #0d0703 0%, #1a0f07 100%);
+      color: #ffbf57;
+      border: 2px solid #967029;
+      border-radius: 6px;
+      padding: 4px 11px;
+      font-size: 0.94rem;
+      letter-spacing: 0.06em;
       box-shadow:
-        0 18px 34px rgba(0, 0, 0, 0.88),
-        0 5px 10px rgba(0, 0, 0, 0.75),
-        inset 0 2px 3px rgba(255, 248, 214, 0.75),
-        inset 0 -3px 6px rgba(46, 30, 4, 0.9);
+        inset 0 3px 7px rgba(0, 0, 0, 0.98),
+        0 1px 0 rgba(255, 225, 160, 0.2);
+      text-shadow: 0 0 9px rgba(255, 175, 50, 0.7);
+      min-width: 112px;
+      text-align: center;
     }
 
-    .round-dial-parchment {
-      width: 100%;
-      height: 100%;
-      border-radius: 50%;
+    /* ==========================================================================
+       7. БУТОНИ И ПАДАЩИ МЕНЮТА В МЕСИНГОВ СТИЛ
+       ========================================================================== */
+    .brass-select, .brass-input {
+      background: linear-gradient(180deg, #29170a 0%, #140a03 100%);
+      color: #f5e1b0;
+      border: 1.5px solid #ad8334;
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.84rem;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.9), 0 1px 0 rgba(255, 220, 150, 0.14);
+      outline: none;
+    }
+    .brass-select:focus, .brass-input:focus {
+      border-color: #f7e4a6;
+    }
+    .brass-select option {
+      background: #fbf4e2;
+      color: #211508;
+    }
+
+    .brass-btn {
+      background: linear-gradient(180deg, #f0d794 0%, #c29439 52%, #8a6219 100%);
+      color: #1c1103;
+      font-family: 'Cinzel', serif;
+      font-weight: 800;
+      font-size: 0.76rem;
+      letter-spacing: 0.06em;
+      border: 1.5px solid #3b2706;
+      border-radius: 7px;
+      padding: 8px 13px;
+      cursor: pointer;
+      box-shadow:
+        0 4px 9px rgba(0, 0, 0, 0.8),
+        inset 0 1px 0 rgba(255, 252, 230, 0.85);
+      transition: transform 0.08s ease, filter 0.15s ease;
+      user-select: none;
+    }
+    .brass-btn:hover {
+      filter: brightness(1.07);
+    }
+    .brass-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+    }
+    .brass-btn:disabled {
+      cursor: not-allowed;
+      filter: grayscale(0.75) brightness(0.7);
+      opacity: 0.65;
+      transform: none;
+    }
+
+    .telegraph-strip {
+      height: 72px;
+      min-height: 72px;
+      max-height: 72px;
+      overflow-y: auto;
+      overflow-x: hidden;
+      background: #100802;
+      border: 2px solid #8a6523;
+      border-radius: 7px;
+      color: #d7c18e;
+      padding: 8px 11px;
+      box-shadow: inset 0 3px 9px rgba(0, 0, 0, 0.9);
+      font: 12px/1.5 'Share Tech Mono', monospace;
+      user-select: text;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+
+    /* ==========================================================================
+       8. САМОПИШЕЩИ РЕГИСТРАТОРИ (МИЛИМЕТРОВА ХАРТИЯ + HOVER TOOLTIP)
+       ========================================================================== */
+    .recorder-drum {
+      background: #f5ebd4;
+      border: 3px solid #916c27;
+      border-radius: 9px;
+      box-shadow:
+        inset 0 4px 14px rgba(46, 30, 10, 0.52),
+        0 8px 16px rgba(0, 0, 0, 0.82);
       position: relative;
       overflow: hidden;
-      background:
-        radial-gradient(circle at 50% 45%, #fbf5e4 0%, #efe2c4 62%, #d1bc91 92%, #b59c6b 100%);
-      border: 3px solid #3d2b0d;
-      box-shadow:
-        inset 0 6px 18px rgba(41, 27, 8, 0.55),
-        inset 0 0 28px rgba(102, 74, 30, 0.28);
-      transition: filter 0.35s ease, box-shadow 0.35s ease;
     }
 
-    .antique-needle {
-      transition: transform 0.95s cubic-bezier(0.22, 1.25, 0.36, 1);
-      filter: drop-shadow(2px 4px 3px rgba(0, 0, 0, 0.48));
+    .recorder-drum::before {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(90deg, rgba(65, 42, 14, 0.36) 0%, rgba(255, 252, 240, 0.25) 14%, transparent 28%, transparent 88%, rgba(65, 42, 14, 0.28) 100%);
+      content: '';
+      pointer-events: none;
+      z-index: 6;
     }
 
-    /* ==========================================================================
-       5. САМОПИШЕЩИ РЕГИСТРАТОРИ (THERMOGRAPH & BAROGRAPH) + HOVER КАРТОНЧЕ
-       ========================================================================== */
-    .recorder-drum-frame {
-      background: linear-gradient(180deg, #2b180c 0%, #170c05 100%);
-      border: 3px solid #9e7932;
-      border-radius: 8px;
-      padding: 8px;
-      box-shadow:
-        inset 0 5px 15px rgba(0, 0, 0, 0.9),
-        0 6px 15px rgba(0, 0, 0, 0.75);
-      position: relative;
-    }
-
-    .chart-canvas {
-      width: 100%;
-      height: 215px;
-      display: block;
-      border-radius: 4px;
-      background-color: #f4ebd4;
-      cursor: crosshair;
-    }
-
-    .parchment-tooltip {
+    .chart-tooltip {
       position: absolute;
       pointer-events: none;
-      background: linear-gradient(180deg, #fcf6e6 0%, #ead9b5 100%);
-      border: 2px solid #8c6823;
-      border-radius: 5px;
+      background: linear-gradient(180deg, #fcf5e3 0%, #ead8b3 100%);
+      color: #211407;
+      border: 1.5px solid #7d5b1e;
+      border-radius: 6px;
       padding: 6px 10px;
-      color: #24180c;
-      font-family: 'Courier Prime', monospace;
+      font-family: 'Share Tech Mono', monospace;
       font-size: 0.76rem;
-      font-weight: 700;
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.75);
-      z-index: 30;
+      line-height: 1.38;
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.72);
+      z-index: 25;
       white-space: nowrap;
       display: none;
     }
 
-    .telegraph-strip {
-      background: repeating-linear-gradient(
-        180deg,
-        #f7efd9 0px,
-        #f7efd9 19px,
-        #ebe0c3 19px,
-        #ebe0c3 38px
-      );
-      border: 2px solid #8c6823;
-      border-radius: 5px;
-      color: #23180d;
-      font-family: 'Courier Prime', monospace;
-      font-size: 0.78rem;
-      font-weight: 700;
-      padding: 8px 11px;
-      box-shadow: inset 0 2px 7px rgba(48, 33, 12, 0.35);
-      user-select: text;
-      line-height: 1.42;
+    .needle-smooth {
+      transition: transform 0.75s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-origin: 150px 150px;
     }
 
-    body.power-off .jewel-lamp.on {
-      background: #24140e !important;
-      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.95) !important;
+    /* ==========================================================================
+       9. ИЗДЪРПВАЩО СЕ ЛИСТЧЕ С РЕДОВЕ ЗА НАСТРОЙКИ И АЛАРМИ
+       ========================================================================== */
+    .paper-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(8, 4, 1, 0.68);
+      backdrop-filter: blur(2px);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.45s ease;
+      z-index: 40;
     }
-    body.power-off .engraved-readout {
-      color: #5e4b32;
-      text-shadow: none;
+    .paper-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    /* Листът стърчи леко от десния край (~44px), а при отваряне се плъзга плавно до центъра */
+    .lined-paper-drawer {
+      position: fixed;
+      top: 50%;
+      right: 0;
+      width: min(560px, calc(100vw - 24px));
+      max-height: 90vh;
+      transform: translate3d(calc(100% - 44px), -50%, 0);
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.45s ease;
+      will-change: transform;
+      z-index: 50;
+      display: flex;
+      align-items: stretch;
+    }
+
+    .lined-paper-drawer.open {
+      transform: translate3d(calc(-50vw + 50%), -50%, 0);
+    }
+
+    /* Стърчащо езиче с месингов клипс */
+    .paper-peek-tab {
+      width: 44px;
+      flex-shrink: 0;
+      background-color: #f6ebd2;
+      background-image:
+        repeating-linear-gradient(
+          180deg,
+          transparent 0px,
+          transparent 26px,
+          rgba(78, 114, 158, 0.35) 26px,
+          rgba(78, 114, 158, 0.35) 27.5px
+        ),
+        linear-gradient(90deg, #e7d5ad 0%, #f8eed8 70%, #dfc99b 100%);
+      border: 2px solid #8c6826;
+      border-right: none;
+      border-radius: 12px 0 0 12px;
+      box-shadow: -6px 6px 18px rgba(0, 0, 0, 0.85), inset 1px 1px 0 rgba(255, 255, 255, 0.75);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 14px 4px;
+      user-select: none;
+      position: relative;
+    }
+    .paper-peek-tab:hover {
+      filter: brightness(1.04);
+    }
+
+    .paper-peek-label {
+      writing-mode: vertical-rl;
+      transform: rotate(180deg);
+      font-family: 'Cinzel', serif;
+      font-weight: 900;
+      font-size: 0.78rem;
+      letter-spacing: 0.16em;
+      color: #2c1a08;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
+    }
+
+    /* Основно тяло на листа с тетрадъчни редове и вертикална червена линия */
+    .lined-paper-sheet {
+      flex: 1;
+      background-color: #f8eed6;
+      background-image:
+        linear-gradient(90deg, transparent 42px, rgba(185, 45, 40, 0.45) 42px, rgba(185, 45, 40, 0.45) 44px, transparent 44px),
+        repeating-linear-gradient(
+          180deg,
+          transparent 0px,
+          transparent 27px,
+          rgba(78, 114, 158, 0.32) 27px,
+          rgba(78, 114, 158, 0.32) 28.5px
+        ),
+        radial-gradient(circle at 50% 30%, #fcf5e3 0%, #ead6ab 100%);
+      color: #211407;
+      border: 2.5px solid #8c6826;
+      border-radius: 0 12px 12px 12px;
+      box-shadow:
+        -12px 18px 40px rgba(0, 0, 0, 0.92),
+        inset 0 0 24px rgba(125, 88, 32, 0.25);
+      padding: 18px 20px 18px 54px;
+      overflow-y: auto;
+      max-height: 90vh;
+    }
+
+    .paper-input {
+      background: rgba(255, 252, 242, 0.85);
+      border: 1.5px solid #8c6826;
+      border-radius: 5px;
+      padding: 3px 6px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 0.85rem;
+      color: #1f1305;
+      width: 74px;
+      text-align: center;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.2);
+    }
+    .paper-input:focus {
+      outline: none;
+      border-color: #c81d18;
+      background: #ffffff;
+    }
+
+    /* ==========================================================================
+       10. ИНДИКАТОР ЗА БАРОМЕТРИЧНА ТЕНДЕНЦИЯ И ГОРЕН ПАНЕЛ ЗА ЕКСПОРТ
+       ========================================================================== */
+    .trend-gauge-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: linear-gradient(180deg, rgba(36, 19, 8, 0.92), rgba(16, 8, 3, 0.98));
+      border: 1.5px solid #8c6823;
+      border-radius: 8px;
+      padding: 5px 12px;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.88), 0 2px 6px rgba(0, 0, 0, 0.65);
+    }
+
+    .trend-dial-mini {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 45% 40%, #fbf3de 0%, #dfc693 100%);
+      border: 2px solid #b58938;
+      box-shadow: inset 0 2px 5px rgba(45, 28, 7, 0.55), 0 2px 4px rgba(0, 0, 0, 0.8);
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .trend-needle {
+      transition: transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      transform-origin: 22px 22px;
+    }
+
+    /* Падащо отгоре меню за избор на период при експорт */
+    .export-top-drawer {
+      position: fixed;
+      top: 0;
+      left: 50%;
+      width: min(640px, calc(100vw - 24px));
+      transform: translate3d(-50%, -115%, 0);
+      transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+      will-change: transform;
+      z-index: 55;
+      background:
+        repeating-linear-gradient(
+          0deg,
+          rgba(0, 0, 0, 0.14) 0px,
+          rgba(0, 0, 0, 0.14) 1px,
+          transparent 1px,
+          transparent 4px
+        ),
+        linear-gradient(180deg, #3b2010 0%, #211006 100%);
+      border: 3px solid #b58938;
+      border-top: none;
+      border-radius: 0 0 14px 14px;
+      box-shadow: 0 22px 48px rgba(0, 0, 0, 0.95), inset 0 -2px 6px rgba(255, 224, 165, 0.25);
+      padding: 16px 20px;
+      color: #f5e6c8;
+    }
+
+    .export-top-drawer.open {
+      transform: translate3d(-50%, 0, 0);
+    }
+
+    .vintage-tabs-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: -2px;
+      padding: 0 10px;
+      position: relative;
+      z-index: 5;
+    }
+
+    .vintage-tab-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border: 2.5px solid #75531a;
+      border-bottom: none;
+      border-radius: 11px 11px 0 0;
+      background: linear-gradient(180deg, #2b170a 0%, #170b04 100%);
+      box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.85);
+      color: #c9a86a;
+      cursor: pointer;
+      font-family: 'Cinzel', serif;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      transition: all 0.2s ease;
+      user-select: none;
+    }
+
+    .vintage-tab-btn:hover {
+      background: linear-gradient(180deg, #3d210f 0%, #211006 100%);
+      color: #f7e4a6;
+    }
+
+    .vintage-tab-btn.active {
+      transform: translateY(1px);
+      border-color: #a87e30;
+      background: linear-gradient(180deg, #f3dc9b 0%, #c89b40 52%, #9a7020 100%);
+      box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.6), inset 0 1px 0 rgba(255, 252, 230, 0.9);
+      color: #1f1304;
+      text-shadow: 0 1px 0 rgba(255, 248, 210, 0.65);
+    }
+
+    .tab-panel-section {
+      display: none;
+    }
+
+    .tab-panel-section.active {
+      display: block;
+      animation: tabPanelReveal 0.42s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .tab-panel-section.active.slide-from-right {
+      animation: tabSlideFromRight 0.44s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .tab-panel-section.active.slide-from-left {
+      animation: tabSlideFromLeft 0.44s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes tabPanelReveal {
+      from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.992);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    @keyframes tabSlideFromRight {
+      from {
+        opacity: 0;
+        transform: translateX(22px) scale(0.993);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+      }
+    }
+
+    @keyframes tabSlideFromLeft {
+      from {
+        opacity: 0;
+        transform: translateX(-22px) scale(0.993);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0) scale(1);
+      }
+    }
+
+    .local-alarm-layout {
+      display: flex;
+      align-items: stretch;
+      gap: 12px;
+    }
+
+    .vertical-alarm-bar-housing {
+      width: 22px;
+      flex-shrink: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      gap: 5px;
+      padding: 4px;
+      border: 2px solid #967029;
+      border-radius: 11px;
+      background: linear-gradient(180deg, #1b0e05 0%, #2d180a 50%, #140a03 100%);
+      box-shadow: inset 0 3px 8px rgba(0, 0, 0, 0.95), 0 3px 8px rgba(0, 0, 0, 0.75);
+    }
+
+    .vertical-alarm-tube {
+      position: relative;
+      width: 100%;
+      flex: 1;
+      overflow: hidden;
+      border: 1px solid #240705;
+      border-radius: 7px;
+      background:
+        repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0px, rgba(255, 255, 255, 0.08) 2px, rgba(0, 0, 0, 0.35) 2px, rgba(0, 0, 0, 0.35) 6px),
+        linear-gradient(90deg, #2b0605 0%, #4d0c0a 50%, #240403 100%);
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.92);
+      transition: all 0.25s ease;
+    }
+
+    .vertical-alarm-tube::after {
+      position: absolute;
+      top: 4px;
+      bottom: 4px;
+      left: 2px;
+      width: 3px;
+      border-radius: 2px;
+      background: rgba(255, 255, 255, 0.25);
+      content: '';
+      pointer-events: none;
+    }
+
+    .vertical-alarm-tube.lit {
+      border-color: #ff9c94;
+      background:
+        repeating-linear-gradient(180deg, rgba(255, 235, 230, 0.25) 0px, rgba(255, 235, 230, 0.25) 2px, rgba(160, 12, 8, 0.2) 2px, rgba(160, 12, 8, 0.2) 6px),
+        linear-gradient(90deg, #b8120a 0%, #ff4d42 50%, #b8120a 100%);
+      animation: verticalStripPulse 0.85s infinite alternate;
+    }
+
+    @keyframes verticalStripPulse {
+      from {
+        box-shadow: 0 0 12px 3px rgba(255, 45, 35, 0.8), inset 0 0 6px #ffd4d0;
+      }
+      to {
+        box-shadow: 0 0 24px 7px rgba(255, 70, 60, 1), inset 0 0 10px #ffffff;
+      }
+    }
+
+    .sensor-jewel-bezel {
+      display: inline-flex;
+      flex-shrink: 0;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      padding: 2.5px;
+      border-radius: 50%;
+      background: conic-gradient(from 25deg, #755315, #f5df9c, #a87c2b, #4d350a, #ebd189, #755315);
+      box-shadow: 0 2px 4px rgba(0, 0, 0, 0.9), inset 0 1px 1px rgba(255, 248, 220, 0.7);
+    }
+
+    .sensor-jewel-bezel .jewel-lens.lit {
+      animation: sensorJewelBlink 0.75s infinite alternate;
+    }
+
+    @keyframes sensorJewelBlink {
+      from {
+        box-shadow: 0 0 8px 2px rgba(255, 45, 35, 0.75), inset 0 0 4px #fff;
+      }
+      to {
+        box-shadow: 0 0 18px 6px rgba(255, 75, 65, 1), inset 0 0 7px #fff;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      .tab-panel-section.active,
+      .tab-panel-section.active.slide-from-right,
+      .tab-panel-section.active.slide-from-left,
+      .vertical-alarm-tube,
+      .sensor-jewel-bezel .jewel-lens.lit {
+        animation: none;
+        transition: none;
+      }
     }
   </style>
 </head>
-<body class="lamp-lit power-off">
+<body>
 
-  <!-- ОСНОВНА МАХАГОНОВА ПРИБОРНА ДЪСКА ВЪРХУ ОРЕХОВАТА МАСА -->
-  <div class="max-w-[1440px] mx-auto mahogany-board p-4 sm:p-6">
-    <div class="brass-screw tl"></div>
-    <div class="brass-screw tr"></div>
-    <div class="brass-screw bl"></div>
-    <div class="brass-screw br"></div>
+  <div class="cabinet-chassis">
+    <!-- Ъглови месингови винтове на основното шаси -->
+    <div class="slotted-screw" style="position:absolute; top:10px; left:10px;"></div>
+    <div class="slotted-screw" style="position:absolute; top:10px; right:10px;"></div>
+    <div class="slotted-screw" style="position:absolute; bottom:10px; left:10px;"></div>
+    <div class="slotted-screw" style="position:absolute; bottom:10px; right:10px;"></div>
 
     <!-- ========================================================================
-         ГОРЕН КОНТРОЛЕН ПАНЕЛ: ЗАГЛАВИЕ, COM ПОРТ, ЗАХРАНВАНЕ И ПОДСВЕТКА
+         1. ГОРЕН КОНТРОЛЕН ПУЛТ С ФАСЕТИРАНИ СИГНАЛНИ ЛАМПИ И ШАЛТЕРИ
          ======================================================================== -->
-    <header class="antique-recess p-4 mb-6 flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4">
-      <div class="brass-screw tl"></div>
-      <div class="brass-screw tr"></div>
+    <header class="instrument-bay mb-4">
+      <div class="flex flex-col xl:flex-row items-center justify-between gap-4">
 
-      <!-- Гравирана табелка на обсерваторията -->
-      <div class="flex flex-col sm:flex-row sm:items-center gap-4 pl-2">
-        <div class="dark-brass-plate py-2 px-4">
-          <div class="text-[11px] tracking-[0.22em] text-[#c7a55b] uppercase font-semibold">
-            ЛАБОРАТОРНА ИЗМЕРВАТЕЛНА СТАНЦИЯ • 115200 BAUD
-          </div>
-          <h1 class="text-xl sm:text-2xl font-bold tracking-wider text-[#f7ebd2] leading-tight">
-            МЕТЕОРОЛОГИЧНА ОБСЕРВАТОРИЯ • PIC16F18325
-          </h1>
-          <div class="text-xs font-mono text-[#d9b86c] mt-0.5">
-            СЕНЗОРИ: MAX31820 • MPL3115A2 • MAX31865
+        <!-- Заглавна гравирана табела -->
+        <div class="flex items-center gap-3">
+          <div class="slotted-screw"></div>
+          <div>
+            <div class="brass-plate text-xs sm:text-sm mb-1">
+              ЛАБОРАТОРЕН ИЗМЕРВАТЕЛЕН ПУЛТ • PIC16F18325
+            </div>
+            <div class="text-xs text-amber-200/85 tracking-wide">
+              USB-UART CP2102 • 115200 BAUD (8N1) • Автоматичен цикъл: 10 сек.
+            </div>
           </div>
         </div>
 
-        <!-- Сигнални лампи в месингови фасунги -->
-        <div class="flex items-center gap-4 bg-[#170c05] border border-[#785722] rounded-lg px-4 py-2 shadow-inner">
-          <div class="flex flex-col items-center gap-1">
-            <div id="lampPower" class="jewel-lamp emerald on"></div>
-            <span class="text-[10px] tracking-widest text-[#d4bfa0] font-bold">ЗАХРАНВАНЕ</span>
+        <!-- ТРИ ФАСЕТИРАНИ СТЪКЛЕНИ СИГНАЛНИ ЛАМПИ (JEWEL PILOT LAMPS) -->
+        <div class="flex flex-wrap items-center justify-center gap-2.5 sm:gap-3">
+          <!-- Лампа 1: АКТИВЕН -->
+          <div class="pilot-lamp-unit" title="Показва дали пултът е захранен и активен">
+            <div class="jewel-bezel">
+              <div id="lampActive" class="jewel-lens jewel-amber lit"></div>
+            </div>
+            <span class="text-[10px] font-cinzel font-bold tracking-wider text-amber-200 uppercase">АКТИВЕН</span>
           </div>
-          <div class="flex flex-col items-center gap-1">
-            <div id="lampUsb" class="jewel-lamp amber"></div>
-            <span class="text-[10px] tracking-widest text-[#d4bfa0] font-bold">USB CP2102</span>
+
+          <!-- Лампа 2: CP2102 ВРЪЗКА -->
+          <div class="pilot-lamp-unit" title="Свети при активна връзка с CP2102">
+            <div class="jewel-bezel">
+              <div id="lampCp2102" class="jewel-lens jewel-green lit"></div>
+            </div>
+            <span class="text-[10px] font-cinzel font-bold tracking-wider text-emerald-200 uppercase">CP2102 ВРЪЗКА</span>
           </div>
-          <div class="flex flex-col items-center gap-1">
-            <div id="lampRx" class="jewel-lamp emerald"></div>
-            <span class="text-[10px] tracking-widest text-[#d4bfa0] font-bold">ИМПУЛС</span>
+
+          <!-- Лампа 3: ПРИЕМ ДАННИ (RX мига при всеки пакет) -->
+          <div class="pilot-lamp-unit" title="Премигва при всяко получаване на пакет данни от PIC16F18325">
+            <div class="jewel-bezel">
+              <div id="lampRxData" class="jewel-lens jewel-red"></div>
+            </div>
+            <span class="text-[10px] font-cinzel font-bold tracking-wider text-rose-200 uppercase">ПРИЕМ ДАННИ</span>
           </div>
+        </div>
+
+        <!-- COM порт, шалтер ЗАХРАНВАНЕ и статус на връзката -->
+        <div class="flex flex-wrap items-center justify-center gap-4">
+
+          <!-- Избор на COM порт -->
+          <div class="flex flex-col gap-1">
+            <label for="portSelect" class="text-[10px] uppercase tracking-wider text-amber-300/90 font-bold">
+              Сериен Порт (CP2102)
+            </label>
+            <div class="flex items-center gap-1.5">
+              <select id="portSelect" class="brass-select min-w-[185px]">
+                <option value="">-- ИЗБЕРЕТЕ ПОРТ --</option>
+              </select>
+              <button id="refreshPortsBtn" type="button" class="brass-btn !px-2.5 !py-1.5" title="Опресни списъка с COM портове">
+                ↻
+              </button>
+            </div>
+            <span id="usbStatusText" class="text-[10px] font-mono text-amber-200/75">Зареждане на COM портовете...</span>
+          </div>
+
+          <!-- Единствен механичен шалтер: ЗАХРАНВАНЕ (управлява и подсветката на скалите) -->
+          <div class="flex flex-col items-center gap-1">
+            <span class="text-[10px] uppercase tracking-widest text-amber-200 font-bold">ЗАХРАНВАНЕ</span>
+            <div id="powerSwitch" class="toggle-housing" data-on="false" role="switch" aria-checked="false" tabindex="0">
+              <div class="toggle-bushing"></div>
+              <div class="toggle-shaft"></div>
+              <div class="toggle-knob"></div>
+            </div>
+            <span id="powerSwitchLabel" class="text-[10px] font-mono font-bold text-stone-400">ИЗКЛ</span>
+          </div>
+
+          <!-- Статус на връзката -->
+          <div class="flex flex-col items-center sm:items-end gap-1.5">
+            <div class="text-[11px] font-mono text-amber-200/85">
+              Режим:
+              <span id="connectionStatusText" class="text-stone-400 font-bold">ИЗКЛЮЧЕН</span>
+            </div>
+          </div>
+
         </div>
       </div>
 
-      <!-- Контроли: COM порт, Превключвател Захранване/USB, Превключвател Подсветка, Тест -->
-      <div class="flex flex-wrap items-center justify-center sm:justify-end gap-4 pr-2">
-
-        <!-- Поле за избор на COM порт / Режим -->
-        <div class="flex flex-col gap-1">
-          <label for="comPortSelect" class="text-[11px] tracking-widest text-[#ebd396] font-bold uppercase">
-            COM ПОРТ / ИЗТОЧНИК:
-          </label>
-          <div class="flex items-center gap-2">
-            <select id="comPortSelect" class="brass-select min-w-[220px]">
-              <option value="">-- ИЗБЕРЕТЕ ПОРТ --</option>
-            </select>
-            <button id="btnRefreshPorts" class="brass-btn px-2.5 py-1.5" title="Обнови списъка с COM портове">
-              ↻
-            </button>
-          </div>
-          <span class="text-[10px] font-mono text-[#bfa882]" id="usbStatusText">
-            Режим: Автоматичен симулатор (10s)
-          </span>
-        </div>
-
-        <!-- Главен месингов превключвател ЗАХРАНВАНЕ (свързва/разкача USB или симулатора) -->
-        <div class="flex flex-col items-center gap-1 border-l border-[#5c3820] pl-3">
-          <span class="text-[11px] tracking-widest text-[#ebd396] font-bold">ЗАХРАНВАНЕ</span>
-          <div class="knife-switch-housing" id="swMainPower" data-state="off" title="Включва захранването и свързва избрания USB COM порт">
-            <div class="brass-collar"></div>
-            <div class="brass-lever"></div>
-          </div>
-          <span class="text-[10px] font-mono font-bold text-[#ebd396]" id="lblMainPower">ИЗКЛ</span>
-        </div>
-
-        <!-- Превключвател за топла подсветка на скалите -->
-        <div class="flex flex-col items-center gap-1 border-l border-[#5c3820] pl-3">
-          <span class="text-[11px] tracking-widest text-[#ebd396] font-bold">ПОДСВЕТКА</span>
-          <div class="knife-switch-housing" id="swBacklight" data-state="on" title="Топло осветление на скалите">
-            <div class="brass-collar"></div>
-            <div class="brass-lever"></div>
-          </div>
-          <span class="text-[10px] font-mono font-bold text-[#ebd396]" id="lblBacklight">ВКЛ</span>
-        </div>
-
-        <!-- Бутони Тест импулс и Експорт CSV -->
-        <div class="flex flex-col gap-1.5 border-l border-[#5c3820] pl-3">
-          <button id="btnExportCsv" class="brass-btn">
-            📜 ЕКСПОРТ CSV
-          </button>
-        </div>
-      </div>
     </header>
 
     <!-- ========================================================================
-         СЕКЦИЯ I: ЛОКАЛНИ УРЕДИ — 3 ЖИВАЧНИ ТЕРМОМЕТЪРА + 1 БАРОМЕТЪР
+         2. ЛОКАЛНИ СЕНЗОРИ: ЧЕРВЕН, СИН И ЗЕЛЕН ТЕРМОМЕТЪР + БАРОМЕТЪР
          ======================================================================== -->
-    <section class="antique-recess p-4 sm:p-5 mb-6">
-      <div class="brass-screw tl"></div>
-      <div class="brass-screw tr"></div>
-      <div class="brass-screw bl"></div>
-      <div class="brass-screw br"></div>
+    <nav class="vintage-tabs-bar" role="tablist" aria-label="Секции на пулта">
+      <button type="button" class="vintage-tab-btn active" data-tab="tab-local" role="tab" aria-selected="true">
+        I. ЛОКАЛНА СТАНЦИЯ
+      </button>
+      <button type="button" class="vintage-tab-btn" data-tab="tab-recorders" role="tab" aria-selected="false">
+        II. САМОПИШЕЩИ РЕГИСТРАТОРИ
+      </button>
+      <button type="button" class="vintage-tab-btn" data-tab="tab-airport" role="tab" aria-selected="false">
+        III. МЕТЕО СТАНЦИЯ ЛЕТИЩЕ
+      </button>
+    </nav>
 
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-4 px-2">
-        <div class="brass-plaque">
-          <span>I. ЛОКАЛНИ СЕНЗОРИ (PIC16F18325)</span>
+    <section id="tab-local" class="instrument-bay tab-panel-section active">
+      <div class="local-alarm-layout">
+        <div class="vertical-alarm-bar-housing" title="Обща визуална аларма при превишен праг на някой от сензорите">
+          <div class="slotted-screw !w-2.5 !h-2.5"></div>
+          <div id="leftVerticalAlarmLamp" class="vertical-alarm-tube"></div>
+          <div class="slotted-screw !w-2.5 !h-2.5"></div>
         </div>
-        <div class="text-xs font-mono text-[#ebd396] bg-[#170c05] border border-[#785722] rounded px-3 py-1">
-          ПОСЛЕДНО ОТЧИТАНЕ: <strong id="lastPacketTime" class="text-[#fff2c2]">--:--:--</strong>
-        </div>
-      </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-5 items-center">
-
-        <!-- 3 ЖИВАЧНИ ТЕРМОМЕТЪРА В ЕДНАКВИ КОЛОНИ (САМО ЧИСТИ ИМЕНА ОТГОРЕ) -->
-        <div class="lg:col-span-7 thermo-grid-3">
-
-          <!-- ТЕРМОМЕТЪР 1: MAX31820 -->
-          <div class="thermo-plaque">
-            <div class="brass-screw tl"></div>
-            <div class="brass-screw tr"></div>
-            <div class="brass-plaque mb-2.5 text-xs py-1 px-3">
-              MAX31820
+        <div class="flex-1 min-w-0">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="brass-plate text-xs">I. ЛОКАЛНА ИЗМЕРВАТЕЛНА СТАНЦИЯ (PIC16F18325)</div>
+            <div class="text-xs font-mono text-amber-200/85">
+              Последен пакет: <span id="lastPacketTime" class="text-amber-300 font-bold">--:--:--</span>
             </div>
-            <div class="thermo-scale-backing" id="thermoBox_max31820"></div>
-            <div class="engraved-readout mt-2.5" id="readout_max31820">+20.93 °C</div>
           </div>
 
-          <!-- ТЕРМОМЕТЪР 2: MPL3115A2 -->
-          <div class="thermo-plaque">
-            <div class="brass-screw tl"></div>
-            <div class="brass-screw tr"></div>
-            <div class="brass-plaque mb-2.5 text-xs py-1 px-3">
-              MPL3115A2
-            </div>
-            <div class="thermo-scale-backing" id="thermoBox_mpl3115"></div>
-            <div class="engraved-readout mt-2.5" id="readout_mpl3115">+21.12 °C</div>
-          </div>
+          <div class="grid grid-cols-1 xl:grid-cols-12 gap-4 items-center">
 
-          <!-- ТЕРМОМЕТЪР 3: MAX31865 -->
-          <div class="thermo-plaque">
-            <div class="brass-screw tl"></div>
-            <div class="brass-screw tr"></div>
-            <div class="brass-plaque mb-2.5 text-xs py-1 px-3">
-              MAX31865
+            <!-- Лява страна (7 колони): Трите цветни живачни термометъра -->
+            <div class="xl:col-span-7">
+              <div class="thermo-grid-3">
+
+                <!-- Термометър 1: MAX31820 (ЧЕРВЕН) -->
+                <div class="thermo-plaque">
+                  <div class="flex items-center justify-center gap-1.5 mb-2">
+                    <div class="brass-plate text-[11px] !px-2.5 !py-0.5">MAX31820</div>
+                    <div class="sensor-jewel-bezel" title="Алармена лампа за MAX31820">
+                      <div id="sensorAlarmLamp_max31820" class="jewel-lens jewel-red"></div>
+                    </div>
+                  </div>
+                  <div id="thermoBox_max31820" class="thermo-scale-backing" style="--liquid-color: #c81d18;"></div>
+                  <div id="readout_max31820" class="nixie-readout mt-2.5">+20.9 °C</div>
+                </div>
+
+                <!-- Термометър 2: MPL3115A2 (СИН) -->
+                <div class="thermo-plaque">
+                  <div class="flex items-center justify-center gap-1.5 mb-2">
+                    <div class="brass-plate text-[11px] !px-2.5 !py-0.5">MPL3115A2</div>
+                    <div class="sensor-jewel-bezel" title="Алармена лампа за температура MPL3115A2">
+                      <div id="sensorAlarmLamp_mpl3115" class="jewel-lens jewel-red"></div>
+                    </div>
+                  </div>
+                  <div id="thermoBox_mpl3115" class="thermo-scale-backing" style="--liquid-color: #1856a8;"></div>
+                  <div id="readout_mpl3115" class="nixie-readout mt-2.5">+21.1 °C</div>
+                </div>
+
+                <!-- Термометър 3: MAX31865 (ЗЕЛЕН) -->
+                <div class="thermo-plaque">
+                  <div class="flex items-center justify-center gap-1.5 mb-2">
+                    <div class="brass-plate text-[11px] !px-2.5 !py-0.5">MAX31865</div>
+                    <div class="sensor-jewel-bezel" title="Алармена лампа за MAX31865">
+                      <div id="sensorAlarmLamp_max31865" class="jewel-lens jewel-red"></div>
+                    </div>
+                  </div>
+                  <div id="thermoBox_max31865" class="thermo-scale-backing" style="--liquid-color: #1b7a38;"></div>
+                  <div id="readout_max31865" class="nixie-readout mt-2.5">+19.4 °C</div>
+                </div>
+
+              </div>
             </div>
-            <div class="thermo-scale-backing" id="thermoBox_max31865"></div>
-            <div class="engraved-readout mt-2.5" id="readout_max31865">+19.42 °C</div>
+
+            <!-- Дясна страна (5 колони): Голям изчистен анероиден барометър -->
+            <div class="xl:col-span-5 flex flex-col items-center justify-center">
+              <div class="flex items-center justify-center gap-2 mb-2">
+                <div class="brass-plate text-[11px]">MPL3115A2 • АТМОСФЕРНО НАЛЯГАНЕ</div>
+                <div class="sensor-jewel-bezel" title="Алармена лампа за атмосферно налягане">
+                  <div id="sensorAlarmLamp_pressure" class="jewel-lens jewel-red"></div>
+                </div>
+              </div>
+              <div class="brass-bezel-dial w-[295px] h-[295px] sm:w-[325px] sm:h-[325px]">
+                <div id="localBarometerDial" class="dial-face-parchment"></div>
+              </div>
+
+              <div class="mt-3 flex flex-wrap items-center justify-center gap-3">
+                <div id="readout_local_pressure" class="nixie-readout text-base">948.6 hPa</div>
+
+                <!-- Индикатор за барометрична тенденция (наляво = пада, нагоре = стабилно, надясно = расте) -->
+                <div class="trend-gauge-box" title="Тенденция на атмосферното налягане (наляво: пада, нагоре: без промяна, надясно: повишава се)">
+                  <div class="trend-dial-mini">
+                    <svg viewBox="0 0 44 44" class="w-full h-full block">
+                      <!-- Деления: наляво (-55°), горе (0°), надясно (+55°) -->
+                      <line x1="8" y1="14" x2="11" y2="16" stroke="#8f1d18" stroke-width="1.6" />
+                      <line x1="22" y1="5" x2="22" y2="9" stroke="#23170b" stroke-width="1.8" />
+                      <line x1="36" y1="14" x2="33" y2="16" stroke="#1b7a38" stroke-width="1.6" />
+                      <g id="baroTrendNeedle" class="trend-needle" style="transform: rotate(0deg);">
+                        <line x1="22" y1="29" x2="22" y2="9" stroke="#162133" stroke-width="2.4" stroke-linecap="round" />
+                        <polygon points="22,6 18.5,13 25.5,13" fill="#c81d18" />
+                      </g>
+                      <circle cx="22" cy="22" r="3.5" fill="#c5973b" stroke="#2b1c04" stroke-width="1" />
+                    </svg>
+                  </div>
+                  <div class="text-left font-mono">
+                    <div class="text-[9px] uppercase tracking-wider text-amber-300/80">Тенденция</div>
+                    <div id="baroTrendText" class="text-xs font-bold text-amber-100">СТАБИЛНО (0.0 hPa)</div>
+                  </div>
+                </div>
+              </div>
+            </div>
           </div>
 
         </div>
 
-        <!-- ГОЛЯМ АНТИЧЕН БАРОМЕТЪР: MPL3115A2 (САМО "BAROMETER" И СТОЙНОСТИ ПРЕЗ 10 hPa) -->
-        <div class="lg:col-span-5 flex flex-col items-center justify-center p-2">
-          <div class="round-instrument-housing w-[285px] h-[285px] sm:w-[325px] sm:h-[325px]">
-            <div class="round-dial-parchment" id="localBarometerDial"></div>
-          </div>
-
-          <div class="flex flex-wrap items-center justify-center gap-3 mt-3">
-            <div class="brass-plaque">MPL3115A2</div>
-            <div class="engraved-readout text-base" id="readout_localPress">948.6 hPa</div>
-          </div>
+        <div class="vertical-alarm-bar-housing" title="Обща визуална аларма при превишен праг на някой от сензорите">
+          <div class="slotted-screw !w-2.5 !h-2.5"></div>
+          <div id="rightVerticalAlarmLamp" class="vertical-alarm-tube"></div>
+          <div class="slotted-screw !w-2.5 !h-2.5"></div>
         </div>
-
       </div>
     </section>
 
     <!-- ========================================================================
-         СЕКЦИЯ II: ДВА ОТДЕЛНИ САМОПИШЕЩИ РЕГИСТРАТОРА (ТЕРМОГРАФ И БАРОГРАФ)
+         3. САМОПИШЕЩИ РЕГИСТРАТОРИ (ТЕРМОГРАФ С 3 ЛИНИИ + БАРОГРАФ С HOVER)
          ======================================================================== -->
-    <section class="antique-recess p-4 sm:p-5 mb-6">
-      <div class="brass-screw tl"></div>
-      <div class="brass-screw tr"></div>
-      <div class="brass-screw bl"></div>
-      <div class="brass-screw br"></div>
-
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-4 px-2">
-        <div class="brass-plaque">
-          <span>II. САМОПИШЕЩИ РЕГИСТРАТОРИ (ТЕРМОГРАФ & БАРОГРАФ)</span>
-        </div>
-        <div class="flex items-center gap-3">
-          <span class="text-xs font-mono text-[#d9c39e]" id="recordCounter">ЗАПИСИ НА ЛЕНТАТА: 0</span>
-          <button id="btnClearCharts" class="brass-btn text-xs py-1 px-3">ИЗЧИСТИ ЛЕНТИТЕ</button>
-        </div>
-      </div>
-
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-
-        <!-- ГРАФИКА 1: ТЕРМОГРАФ (3-ТЕ ТЕМПЕРАТУРИ С HOVER TOOLTIP) -->
-        <div class="recorder-drum-frame">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-2 px-1">
-            <span class="text-sm font-bold tracking-wider text-[#f3e3c3]">
-              1. ТЕРМОГРАФ — ТРИТЕ ТЕМПЕРАТУРНИ СЕНЗОРА (°C)
-            </span>
-            <div class="flex items-center gap-3 text-[11px] font-mono">
-              <span class="flex items-center gap-1 text-[#ff736b]">
-                <span class="w-3 h-1 bg-[#b81d18] inline-block"></span> MAX31820
-              </span>
-              <span class="flex items-center gap-1 text-[#78b7ff]">
-                <span class="w-3 h-1 bg-[#1b4f9c] inline-block"></span> MPL3115A2
-              </span>
-              <span class="flex items-center gap-1 text-[#6ee084]">
-                <span class="w-3 h-1 bg-[#1b6e2c] inline-block"></span> MAX31865
-              </span>
-            </div>
-          </div>
-
-          <div class="relative">
-            <canvas id="tempChartCanvas" class="chart-canvas"></canvas>
-            <div class="glass-sheen rounded"></div>
-            <div id="tempTooltip" class="parchment-tooltip"></div>
-          </div>
-        </div>
-
-        <!-- ГРАФИКА 2: БАРОГРАФ (ОТДЕЛНА ГРАФИКА ЗА НАЛЯГАНЕТО С HOVER TOOLTIP) -->
-        <div class="recorder-drum-frame">
-          <div class="flex flex-wrap items-center justify-between gap-2 mb-2 px-1">
-            <span class="text-sm font-bold tracking-wider text-[#f3e3c3]">
-              2. БАРОГРАФ — АТМОСФЕРНО НАЛЯГАНЕ MPL3115A2 (hPa)
-            </span>
-            <div class="flex items-center gap-2 text-[11px] font-mono text-[#e8c682]">
-              <span class="w-3 h-1 bg-[#6b2416] inline-block"></span> ПИСЕЦ НАЛЯГАНЕ (СЕПИЯ)
-            </div>
-          </div>
-
-          <div class="relative">
-            <canvas id="pressChartCanvas" class="chart-canvas"></canvas>
-            <div class="glass-sheen rounded"></div>
-            <div id="pressTooltip" class="parchment-tooltip"></div>
-          </div>
-        </div>
-
-      </div>
-
-      <!-- Сериен телеграфен дневник (UART 115200) -->
-      <div class="mt-4">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5 px-1">
-          <span class="text-xs font-mono text-[#d9c39e]">
-            ТЕЛЕГРАФНА ЛЕНТА ОТ PIC16F18325 (115200 BAUD):
+    <section id="tab-recorders" class="instrument-bay tab-panel-section">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div class="brass-plate text-xs">II. САМОПИШЕЩИ РЕГИСТРАТОРИ (ИСТОРИЯ НА ИЗМЕРВАНИЯТА)</div>
+        <div class="flex flex-wrap items-center gap-3 text-xs font-mono">
+          <span class="inline-flex items-center gap-1.5 text-amber-100">
+            <span class="w-3 h-3 rounded-full inline-block border border-amber-200" style="background:#c81d18;"></span>MAX31820
           </span>
-          <div class="flex items-center gap-2">
-            <input
-              type="text"
-              id="manualUartInput"
-              placeholder="Напр: MPL3115A2: +21.12 C, P 94856.50 Pa"
-              class="brass-select w-60 sm:w-80 text-xs"
-            />
-            <button id="btnSendManualUart" class="brass-btn text-xs py-1 px-2.5">ПОДАЙ РЕД</button>
-          </div>
-        </div>
-        <div class="telegraph-strip h-24 overflow-y-auto" id="serialLogStrip"></div>
-      </div>
-    </section>
-
-    <!-- ========================================================================
-         СЕКЦИЯ III: ЛЕТИЩНА МЕТЕО СТАНЦИЯ (METAR) В АНТИЧЕН СТИЛ
-         ======================================================================== -->
-    <section class="antique-recess p-4 sm:p-5">
-      <div class="brass-screw tl"></div>
-      <div class="brass-screw tr"></div>
-      <div class="brass-screw bl"></div>
-      <div class="brass-screw br"></div>
-
-      <div class="flex flex-wrap items-center justify-between gap-3 mb-4 px-2">
-        <div class="brass-plaque">
-          <span>III. ЛЕТИЩНА МЕТЕОРОЛОГИЧНА СТАНЦИЯ (METAR СЛУЖБА)</span>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2">
-          <label for="icaoInput" class="text-xs font-bold tracking-wider text-[#ebd396]">ICAO ЛЕТИЩЕ:</label>
-          <input
-            type="text"
-            id="icaoInput"
-            value="LBSF"
-            maxlength="4"
-            class="brass-select w-20 text-center font-bold uppercase tracking-widest text-[#ffe299]"
-          />
-          <button id="btnFetchMetar" class="brass-btn text-xs py-1.5 px-3">
-            📡 ОБНОВИ METAR
+          <span class="inline-flex items-center gap-1.5 text-amber-100">
+            <span class="w-3 h-3 rounded-full inline-block border border-amber-200" style="background:#1856a8;"></span>MPL3115A2
+          </span>
+          <span class="inline-flex items-center gap-1.5 text-amber-100">
+            <span class="w-3 h-3 rounded-full inline-block border border-amber-200" style="background:#1b7a38;"></span>MAX31865
+          </span>
+          <button id="openExportDrawerBtn" type="button" class="brass-btn !py-1 !px-2.5 !text-[10px]">
+            ЕКСПОРТ CSV
           </button>
-          <span id="metarBadge" class="text-[11px] font-mono px-2.5 py-1 rounded bg-[#170c05] border border-[#8c6823] text-[#ebd396]">
-            СТАНЦИЯ: LBSF
+          <button id="clearHistoryBtn" type="button" class="brass-btn !py-1 !px-2.5 !text-[10px]">
+            ИЗЧИСТИ ЛЕНТАТА
+          </button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+        <!-- Термограф (3 температурни криви) -->
+        <div>
+          <div class="text-xs font-cinzel font-bold text-amber-200/90 mb-1.5 tracking-wider">
+            ТЕРМОГРАФ — ТРИТЕ СЕНЗОРА (°C)
+          </div>
+          <div id="tempChartWrap" class="recorder-drum h-[240px]">
+            <canvas id="tempChartCanvas" class="w-full h-full block"></canvas>
+            <div id="tempChartTooltip" class="chart-tooltip"></div>
+          </div>
+        </div>
+
+        <!-- Барограф (само налягане) -->
+        <div>
+          <div class="text-xs font-cinzel font-bold text-amber-200/90 mb-1.5 tracking-wider">
+            БАРОГРАФ — АТМОСФЕРНО НАЛЯГАНЕ (hPa)
+          </div>
+          <div id="pressChartWrap" class="recorder-drum h-[240px]">
+            <canvas id="pressChartCanvas" class="w-full h-full block"></canvas>
+            <div id="pressChartTooltip" class="chart-tooltip"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+          <label for="manualUartInput" class="text-xs font-mono text-amber-200/85">
+            UART КОНЗОЛА • CP2102 / 115200 BAUD
+          </label>
+          <div class="flex items-center gap-2">
+            <input id="manualUartInput" type="text" autocomplete="off"
+              placeholder="Подай ред към PIC..."
+              class="brass-input w-56 sm:w-80 text-xs" />
+            <button id="btnSendManualUart" type="button" class="brass-btn !py-1.5 !px-2.5 text-xs">
+              ПОДАЙ РЕД
+            </button>
+          </div>
+        </div>
+        <div id="serialLogStrip" class="telegraph-strip" role="log" aria-live="polite"></div>
+      </div>
+    </section>
+
+    <!-- ========================================================================
+         4. МЕТЕОРОЛОГИЧНА СТАНЦИЯ ОТ ЛЕТИЩЕ (METAR — LBSF / ICAO)
+         ======================================================================== -->
+    <section id="tab-airport" class="instrument-bay tab-panel-section">
+      <div class="flex flex-wrap items-center justify-between gap-3 mb-3">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="brass-plate text-xs">III. МЕТЕОРОЛОГИЧНА СТАНЦИЯ ЛЕТИЩЕ (METAR)</div>
+          <div class="flex items-center gap-1.5">
+            <input id="icaoInput" type="text" maxlength="4" value="LBSF" class="brass-input w-[74px] text-center uppercase font-bold" />
+            <button id="fetchAirportBtn" type="button" class="brass-btn !py-1.5 !px-3">
+              ОБНОВИ METAR
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
+          <span id="airportDeltaBadge" class="px-2.5 py-1 rounded bg-black/50 border border-amber-700/60 text-amber-300">
+            ΔT: --.-°C • ΔP: --.- hPa
           </span>
         </div>
       </div>
 
-      <!-- 4 АНТИЧНИ УРЕДА ЗА ЛЕТИЩЕТО -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5 items-center mb-4">
-
-        <!-- 1. ЛЕТИЩЕН ЖИВАЧЕН ТЕРМОМЕТЪР -->
-        <div class="thermo-plaque">
-          <div class="brass-screw tl"></div>
-          <div class="brass-screw tr"></div>
-          <div class="brass-plaque mb-2 text-xs py-1 px-3">
-            ТЕМПЕРАТУРА
-          </div>
-          <div class="thermo-scale-backing !h-[245px]" id="thermoBox_airport"></div>
-          <div class="engraved-readout mt-2.5" id="readout_airportTemp">+14.0 °C</div>
-        </div>
-
-        <!-- 2. ЛЕТИЩЕН БАРОМЕТЪР (QNH) -->
-        <div class="flex flex-col items-center">
-          <div class="round-instrument-housing w-[245px] h-[245px]">
-            <div class="round-dial-parchment" id="airportBarometerDial"></div>
-          </div>
-          <div class="engraved-readout mt-2.5 text-base" id="readout_airportQnh">1018 hPa</div>
-          <div class="brass-plaque mt-1.5 text-[10px] py-0.5 px-2.5">QNH • ΔP: <span id="deltaPressLabel">-69.4 hPa</span></div>
-        </div>
-
-        <!-- 3. АНТИЧЕН ХИГРОМЕТЪР СЪС СТРЕЛКА (ВЛАЖНОСТ %) -->
-        <div class="flex flex-col items-center">
-          <div class="round-instrument-housing w-[245px] h-[245px]">
-            <div class="round-dial-parchment" id="airportHygrometerDial"></div>
-          </div>
-          <div class="engraved-readout mt-2.5 text-base" id="readout_airportRh">58 % RH</div>
-          <div class="brass-plaque mt-1.5 text-[10px] py-0.5 px-2.5">ВЛАЖНОСТ</div>
-        </div>
-
-        <!-- 4. МОРСКИ / МЕТЕОРОЛОГИЧЕН КОМПАС ЗА ВЯТЪРА -->
-        <div class="flex flex-col items-center">
-          <div class="round-instrument-housing w-[245px] h-[245px]">
-            <div class="round-dial-parchment" id="airportCompassDial"></div>
-          </div>
-          <div class="engraved-readout mt-2.5 text-base" id="readout_airportWind">280° • 6 kt (3.1 m/s)</div>
-          <div class="brass-plaque mt-1.5 text-[10px] py-0.5 px-2.5">ВЯТЪР</div>
-        </div>
-
+      <div id="airportMetarRaw" class="text-[11px] font-mono text-amber-200/80 mb-3 bg-black/35 px-3 py-1.5 rounded border border-amber-900/50">
+        METAR LBSF: Очакване на данни...
       </div>
 
-      <div>
-        <div class="text-[11px] font-mono text-[#d9c39e] mb-1">
-          ОФИЦИАЛЕН ТЕЛЕГРАФЕН ДОКЛАД (METAR):
+      <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 items-center">
+        <!-- 1. Летищен живачен термометър -->
+        <div class="thermo-plaque">
+          <div class="brass-plate text-[10px] mb-2 !px-2 !py-0.5">ТЕМПЕРАТУРА</div>
+          <div id="thermoBox_airport" class="thermo-scale-backing" style="--liquid-color: #c81d18;"></div>
+          <div id="readout_airport_temp" class="nixie-readout mt-2.5">+18.0 °C</div>
         </div>
-        <div class="telegraph-strip" id="metarRawStrip">
-          METAR LBSF 122100Z 28006KT 9999 FEW045 14/06 Q1018 NOSIG=
+
+        <!-- 2. Летищен анероиден барометър -->
+        <div class="flex flex-col items-center">
+          <div class="brass-plate text-[10px] mb-2 !px-2 !py-0.5">QNH НАЛЯГАНЕ</div>
+          <div class="brass-bezel-dial w-[225px] h-[225px]">
+            <div id="airportBarometerDial" class="dial-face-parchment"></div>
+          </div>
+          <div id="readout_airport_press" class="nixie-readout mt-2.5">1016.0 hPa</div>
+        </div>
+
+        <!-- 3. Летищен хигрометър със стрелка -->
+        <div class="flex flex-col items-center">
+          <div class="brass-plate text-[10px] mb-2 !px-2 !py-0.5">ВЛАЖНОСТ</div>
+          <div class="brass-bezel-dial w-[225px] h-[225px]">
+            <div id="airportHygrometerDial" class="dial-face-parchment"></div>
+          </div>
+          <div id="readout_airport_hum" class="nixie-readout mt-2.5">58 % RH</div>
+        </div>
+
+        <!-- 4. Ветропоказател / Компас -->
+        <div class="flex flex-col items-center">
+          <div class="brass-plate text-[10px] mb-2 !px-2 !py-0.5">ВЯТЪР / КОМПАС</div>
+          <div class="brass-bezel-dial w-[225px] h-[225px]">
+            <div id="airportCompassDial" class="dial-face-parchment"></div>
+          </div>
+          <div id="readout_airport_wind" class="nixie-readout mt-2.5">290° • 8 kt</div>
         </div>
       </div>
     </section>
 
   </div>
 
+  <div id="toastMessage" class="fixed bottom-4 right-14 bg-[#241307] text-amber-200 border-2 border-[#b58938] rounded-lg px-4 py-2.5 text-xs font-mono shadow-2xl hidden z-50"></div>
+
   <!-- ==========================================================================
-       JAVASCRIPT: ЖИВАЧНИ СТЪЛБОВЕ, БАРОМЕТРИ, КОМПАС, HOVER ГРАФИКИ И WEB SERIAL
+       ПАДАЩО ОТГОРЕ МЕНЮ ЗА ЕКСПОРТ НА ДАННИ ПО ПЕРИОД (ОТКОГА ДО КОГА)
        ========================================================================== -->
+  <div id="exportBackdrop" class="paper-backdrop"></div>
+  <div id="exportTopDrawer" class="export-top-drawer" aria-label="Експорт на измервания">
+    <div class="flex items-center justify-between border-b border-amber-700/50 pb-2 mb-3">
+      <div class="brass-plate text-xs">ЕКСПОРТ НА ЛАБОРАТОРЕН ДНЕВНИК (CSV)</div>
+      <button id="closeExportDrawerBtn" type="button" class="brass-btn !py-1 !px-2.5 !text-[10px]">
+        ЗАТВОРИ ✕
+      </button>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3 font-mono text-xs">
+      <div class="flex flex-col gap-1">
+        <label for="exportFromInput" class="text-amber-300/90 uppercase text-[10px] font-bold">От дата и час:</label>
+        <input id="exportFromInput" type="datetime-local" step="1" class="brass-input w-full" />
+      </div>
+      <div class="flex flex-col gap-1">
+        <label for="exportToInput" class="text-amber-300/90 uppercase text-[10px] font-bold">До дата и час:</label>
+        <input id="exportToInput" type="datetime-local" step="1" class="brass-input w-full" />
+      </div>
+    </div>
+
+    <div class="flex flex-wrap items-center justify-end gap-3 pt-2 border-t border-amber-800/40">
+      <span id="exportCountPreview" class="text-xs font-mono text-amber-200/85">Записи: 0</span>
+      <button id="downloadCsvConfirmBtn" type="button" class="brass-btn">
+        СВАЛИ CSV ФАЙЛ
+      </button>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       СТЪРЧАЩО ОТСТРАНИ ЛИСТЧЕ С РЕДОВЕ ЗА НАСТРОЙКИ И АЛАРМИ
+       ========================================================================== -->
+  <div id="paperBackdrop" class="paper-backdrop"></div>
+
+  <aside id="linedPaperDrawer" class="lined-paper-drawer" aria-label="Настройки и аларми">
+    <!-- Стърчаща част отстрани -->
+    <button id="paperPeekTab" type="button" class="paper-peek-tab" title="Отвори или прибери бележника с настройки и аларми">
+      <span class="w-3.5 h-3.5 rounded-full bg-gradient-to-br from-amber-200 to-amber-700 border border-amber-950 shadow"></span>
+      <span class="paper-peek-label">НАСТРОЙКИ</span>
+    </button>
+
+    <!-- Разгънат лист с редове -->
+    <div class="lined-paper-sheet">
+      <div class="border-b-2 border-amber-900/40 pb-2 mb-3">
+        <div>
+          <h2 class="font-cinzel font-black text-base sm:text-lg text-[#261606] tracking-wide">
+            ЛАБОРАТОРЕН ЖУРНАЛ — АЛАРМИ
+          </h2>
+          <p class="text-xs text-[#593c18] italic">
+            Настройка на гранични прагове за активните сензори
+          </p>
+        </div>
+      </div>
+
+      <!-- Списък с редове за всеки сензор -->
+      <div class="space-y-3 text-sm">
+
+        <!-- 1. MAX31820 -->
+        <div class="p-2.5 rounded-lg bg-amber-900/5 border border-amber-900/25 flex flex-wrap items-center justify-between gap-2">
+          <label class="inline-flex items-center gap-2 font-bold text-[#c81d18] cursor-pointer">
+            <input id="alarm_en_max31820" type="checkbox" class="w-4 h-4 accent-[#c81d18]" />
+            <span>MAX31820 (°C)</span>
+          </label>
+          <div class="flex items-center gap-2 font-mono text-xs">
+            <span>Мин:</span>
+            <input id="alarm_min_max31820" type="number" step="0.5" value="5.0" class="paper-input" />
+            <span>Макс:</span>
+            <input id="alarm_max_max31820" type="number" step="0.5" value="32.0" class="paper-input" />
+          </div>
+        </div>
+
+        <!-- 2. MPL3115A2 Температура -->
+        <div class="p-2.5 rounded-lg bg-amber-900/5 border border-amber-900/25 flex flex-wrap items-center justify-between gap-2">
+          <label class="inline-flex items-center gap-2 font-bold text-[#1856a8] cursor-pointer">
+            <input id="alarm_en_mpl3115" type="checkbox" class="w-4 h-4 accent-[#1856a8]" />
+            <span>MPL3115A2 (°C)</span>
+          </label>
+          <div class="flex items-center gap-2 font-mono text-xs">
+            <span>Мин:</span>
+            <input id="alarm_min_mpl3115" type="number" step="0.5" value="5.0" class="paper-input" />
+            <span>Макс:</span>
+            <input id="alarm_max_mpl3115" type="number" step="0.5" value="32.0" class="paper-input" />
+          </div>
+        </div>
+
+        <!-- 3. MAX31865 -->
+        <div class="p-2.5 rounded-lg bg-amber-900/5 border border-amber-900/25 flex flex-wrap items-center justify-between gap-2">
+          <label class="inline-flex items-center gap-2 font-bold text-[#1b7a38] cursor-pointer">
+            <input id="alarm_en_max31865" type="checkbox" class="w-4 h-4 accent-[#1b7a38]" />
+            <span>MAX31865 (°C)</span>
+          </label>
+          <div class="flex items-center gap-2 font-mono text-xs">
+            <span>Мин:</span>
+            <input id="alarm_min_max31865" type="number" step="0.5" value="5.0" class="paper-input" />
+            <span>Макс:</span>
+            <input id="alarm_max_max31865" type="number" step="0.5" value="32.0" class="paper-input" />
+          </div>
+        </div>
+
+        <!-- 4. MPL3115A2 Налягане -->
+        <div class="p-2.5 rounded-lg bg-amber-900/5 border border-amber-900/25 flex flex-wrap items-center justify-between gap-2">
+          <label class="inline-flex items-center gap-2 font-bold text-[#3b230d] cursor-pointer">
+            <input id="alarm_en_pressure" type="checkbox" class="w-4 h-4 accent-[#6e471b]" />
+            <span>Налягане (hPa)</span>
+          </label>
+          <div class="flex items-center gap-2 font-mono text-xs">
+            <span>Мин:</span>
+            <input id="alarm_min_pressure" type="number" step="1" value="942" class="paper-input" />
+            <span>Макс:</span>
+            <input id="alarm_max_pressure" type="number" step="1" value="1035" class="paper-input" />
+          </div>
+        </div>
+
+        <div class="p-2.5 rounded-lg bg-amber-900/5 border border-amber-900/25 flex flex-wrap items-center justify-between gap-2">
+          <label for="historyWindowInput" class="font-bold text-[#3b230d] text-xs sm:text-sm">
+            Дължина на видимата лента (измервания):
+          </label>
+          <div class="flex items-center gap-2 font-mono text-xs">
+            <input id="historyWindowInput" type="number" min="5" max="500" step="5" value="60" class="paper-input" />
+            <span class="text-[#593c18]">бр.</span>
+          </div>
+        </div>
+
+        <!-- Звуков зумер и запис -->
+        <div class="pt-2 border-t border-amber-900/30 flex flex-wrap items-center justify-between gap-3">
+          <label class="inline-flex items-center gap-2 text-xs font-bold text-[#3b230d] cursor-pointer">
+            <input id="alarmSoundEnabled" type="checkbox" checked class="w-4 h-4 accent-[#8c6219]" />
+            <span>Звуков лабораторен зумер при аларма</span>
+          </label>
+
+          <button id="saveAlarmsBtn" type="button" class="brass-btn">
+            ЗАПИШИ НАСТРОЙКИТЕ
+          </button>
+        </div>
+      </div>
+    </div>
+  </aside>
+
   <script>
+    /* ============================================================================
+       ГЛОБАЛНО СЪСТОЯНИЕ НА ОБСЕРВАТОРИЯТА
+       ============================================================================ */
     const state = {
       power: false,
-      mode: 'usb',
+      mode: 'serial',
+      serialConnected: false,
       serialPort: null,
-      serialReader: null,
       serialBuffer: '',
-      authorizedPorts: [],
-
       sensors: {
         max31820: 20.93,
-        mpl3115Temp: 21.12,
+        mpl3115_temp: 21.12,
         max31865: 19.42,
-        pressureHpa: 948.57
+        mpl3115_press: 948.57
       },
-
-      history: [],
-
+      alarms: {
+        sound: true,
+        max31820: { enabled: false, min: 5.0, max: 32.0 },
+        mpl3115:  { enabled: false, min: 5.0, max: 32.0 },
+        max31865: { enabled: false, min: 5.0, max: 32.0 },
+        pressure: { enabled: false, min: 942, max: 1035 }
+      },
       airport: {
         icao: 'LBSF',
-        temp: 14.0,
-        qnh: 1018.0,
-        rh: 58,
-        windDir: 280,
-        windSpdKt: 6,
-        raw: 'METAR LBSF 122100Z 28006KT 9999 FEW045 14/06 Q1018 NOSIG='
-      }
+        temp: 18.0,
+        press: 1016.0,
+        humidity: 58,
+        windDir: 290,
+        windSpeed: 8
+      },
+      historyWindow: 60,
+      history: []
     };
 
-    /**
-     * 1. ГЕНЕРАТОР НА АНТИЧЕН ЖИВАЧЕН ТЕРМОМЕТЪР В СТЪКЛЕНА КАПИЛЯРА
-     */
-    function buildMercuryThermometer(containerId, liquidColor = '#b81d18') {
+    const MAX_STORED_HISTORY = 1000;
+
+    function getVisibleHistory() {
+      const windowSize = Math.max(5, Math.min(MAX_STORED_HISTORY, Number(state.historyWindow) || 60));
+      return state.history.slice(-windowSize);
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toastMessage');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._hideTimer);
+      el._hideTimer = setTimeout(() => el.classList.add('hidden'), 4200);
+    }
+
+    function appendSerialLog(text) {
+      const strip = document.getElementById('serialLogStrip');
+      const timestamp = new Date().toLocaleTimeString('bg-BG', { hour12: false });
+      const row = document.createElement('div');
+      row.textContent = `[${timestamp}] ${text}`;
+      strip.appendChild(row);
+      while (strip.children.length > 100) {
+        strip.removeChild(strip.firstChild);
+      }
+      strip.scrollTop = strip.scrollHeight;
+    }
+
+    /* ============================================================================
+       1. УПРАВЛЕНИЕ НА ТРИТЕ ФАСЕТИРАНИ СИГНАЛНИ ЛАМПИ
+       ============================================================================ */
+    let rxFlashTimer = null;
+
+    function updatePilotLamps() {
+      const lampActive = document.getElementById('lampActive');
+      const lampCp2102 = document.getElementById('lampCp2102');
+      const lampRxData = document.getElementById('lampRxData');
+
+      // 1. АКТИВЕН (кехлибарена лампа)
+      lampActive.classList.toggle('lit', state.power);
+
+      // 2. CP2102 ВРЪЗКА (изумрудено зелена лампа)
+      const isLinkReady = state.power && state.serialConnected;
+      lampCp2102.classList.toggle('lit', isLinkReady);
+
+      if (!state.power) {
+        lampRxData.classList.remove('lit');
+      }
+    }
+
+    function flashRxDataLamp() {
+      if (!state.power) return;
+      const lampRxData = document.getElementById('lampRxData');
+      lampRxData.classList.add('lit');
+      clearTimeout(rxFlashTimer);
+      rxFlashTimer = setTimeout(() => {
+        lampRxData.classList.remove('lit');
+      }, 460);
+    }
+
+    /* ============================================================================
+       2. ЖИВАЧНИ ТЕРМОМЕТРИ (-5°C до +40°C през 1°C)
+       ============================================================================ */
+    function buildMercuryThermometer(containerId) {
       const container = document.getElementById(containerId);
       if (!container) return;
 
-      const minT = -10;
-      const maxT = 50;
-      const topY = 26;
-      const bottomY = 228;
-      const heightPx = bottomY - topY;
+      const minT = -5;
+      const maxT = 40;
+      const yTop = 19;
+      const yBottom = 244;
+      const ySpan = yBottom - yTop;
+      const labeledTemps = new Set([-5, 0, 10, 20, 30, 40]);
 
       let ticksSvg = '';
-      for (let t = minT; t <= maxT; t += 2) {
+      for (let t = minT; t <= maxT; t += 1) {
         const frac = (t - minT) / (maxT - minT);
-        const y = bottomY - frac * heightPx;
-        const isMajor = t % 10 === 0;
-        const isMid = t % 5 === 0 && !isMajor;
-        const lenLeft = isMajor ? 14 : (isMid ? 10 : 6);
-        const lenRight = isMajor ? 14 : (isMid ? 10 : 6);
+        const ySvg = yBottom - frac * ySpan;
+        const isLabeled = labeledTemps.has(t);
+        const isFive = t % 5 === 0 && !isLabeled;
+        const len = isLabeled ? 14 : (isFive ? 10 : 5.5);
+        const strokeW = isLabeled ? 1.65 : (isFive ? 1.15 : 0.75);
 
-        ticksSvg += `<line x1="${52 - lenLeft}" y1="${y.toFixed(1)}" x2="52" y2="${y.toFixed(1)}" stroke="#291d12" stroke-width="${isMajor ? 1.6 : 0.9}" />`;
-        ticksSvg += `<line x1="68" y1="${y.toFixed(1)}" x2="${68 + lenRight}" y2="${y.toFixed(1)}" stroke="#291d12" stroke-width="${isMajor ? 1.6 : 0.9}" />`;
+        ticksSvg += `<line x1="${50 - len}" y1="${ySvg.toFixed(1)}" x2="50" y2="${ySvg.toFixed(1)}" stroke="#291d12" stroke-width="${strokeW}" />`;
+        ticksSvg += `<line x1="70" y1="${ySvg.toFixed(1)}" x2="${70 + len}" y2="${ySvg.toFixed(1)}" stroke="#291d12" stroke-width="${strokeW}" />`;
 
-        if (isMajor) {
-          ticksSvg += `<text x="33" y="${(y + 3.5).toFixed(1)}" text-anchor="end" font-family="Playfair Display, serif" font-size="11" font-weight="700" fill="${t <= 0 ? '#1b4f9c' : '#24180c'}">${t}</text>`;
-          ticksSvg += `<text x="87" y="${(y + 3.5).toFixed(1)}" text-anchor="start" font-family="Playfair Display, serif" font-size="11" font-weight="700" fill="${t <= 0 ? '#1b4f9c' : '#24180c'}">${t}</text>`;
+        if (isLabeled) {
+          const fillCol = t <= 0 ? '#1856a8' : '#24180c';
+          ticksSvg += `<text x="32" y="${(ySvg + 3.5).toFixed(1)}" text-anchor="end" font-family="Playfair Display, serif" font-size="11" font-weight="800" fill="${fillCol}">${t}</text>`;
+          ticksSvg += `<text x="88" y="${(ySvg + 3.5).toFixed(1)}" text-anchor="start" font-family="Playfair Display, serif" font-size="11" font-weight="800" fill="${fillCol}">${t}</text>`;
         }
       }
 
       container.innerHTML = `
-        <svg viewBox="0 0 120 275" class="w-full h-full block">
-          <defs>
-            <linearGradient id="glassTube_${containerId}" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stop-color="rgba(160,180,190,0.45)" />
-              <stop offset="30%" stop-color="rgba(255,255,255,0.85)" />
-              <stop offset="70%" stop-color="rgba(210,220,225,0.35)" />
-              <stop offset="100%" stop-color="rgba(120,135,145,0.55)" />
-            </linearGradient>
-            <radialGradient id="bulbGrad_${containerId}" cx="38%" cy="35%" r="60%">
-              <stop offset="0%" stop-color="#ff857d" />
-              <stop offset="45%" stop-color="${liquidColor}" />
-              <stop offset="100%" stop-color="#590906" />
-            </radialGradient>
-          </defs>
-
-          <rect x="6" y="6" width="108" height="263" rx="36" fill="none" stroke="#8c6823" stroke-width="1.2" opacity="0.65" />
-          <text x="60" y="18" text-anchor="middle" font-family="Playfair Display, serif" font-size="11" font-weight="800" fill="#291d12">°C</text>
-
+        <svg viewBox="0 0 120 280" preserveAspectRatio="none" class="w-full h-full block relative z-[1]">
+          <rect x="6" y="6" width="108" height="268" rx="36" fill="none" stroke="#8c6823" stroke-width="1.2" opacity="0.65" />
+          <text x="60" y="14" text-anchor="middle" font-family="Playfair Display, serif" font-size="11" font-weight="800" fill="#291d12">°C</text>
           ${ticksSvg}
-
-          <rect x="54" y="22" width="12" height="218" rx="6" fill="url(#glassTube_${containerId})" stroke="#5e5446" stroke-width="1.1" />
-          <rect x="57.5" y="25" width="5" height="214" rx="2.5" fill="rgba(60,45,30,0.18)" />
-          <rect id="mercuryCol_${containerId}" x="57.5" y="130" width="5" height="112" rx="2" fill="${liquidColor}" style="transition: y 0.85s cubic-bezier(0.22, 1.15, 0.36, 1), height 0.85s cubic-bezier(0.22, 1.15, 0.36, 1);" />
-          <line x1="59" y1="26" x2="59" y2="236" stroke="rgba(255,255,255,0.55)" stroke-width="1" />
-
-          <rect x="51" y="72" width="18" height="5" rx="1.5" fill="#c9a24b" stroke="#4f380d" stroke-width="0.8" />
-          <rect x="51" y="185" width="18" height="5" rx="1.5" fill="#c9a24b" stroke="#4f380d" stroke-width="0.8" />
-
-          <circle cx="60" cy="248" r="14" fill="url(#bulbGrad_${containerId})" stroke="#4f380d" stroke-width="1.4" />
-          <ellipse cx="56" cy="243" rx="3.5" ry="2.2" transform="rotate(-25 56 243)" fill="rgba(255,255,255,0.65)" />
         </svg>
+
+        <div id="mercuryTube_${containerId}" class="mercury-glass-tube">
+          <div id="mercuryLiquid_${containerId}" class="mercury-liquid-bar"></div>
+        </div>
+
+        <div class="mercury-brass-strap" style="top: 74px;"></div>
+        <div class="mercury-brass-strap" style="top: 192px;"></div>
+        <div class="mercury-bulb-cap"></div>
         <div class="glass-sheen"></div>
       `;
     }
 
     function updateMercuryColumn(containerId, tempC) {
-      const col = document.getElementById(`mercuryCol_${containerId}`);
-      if (!col) return;
-      const minT = -10, maxT = 50;
-      const topY = 26, bottomY = 228, heightPx = bottomY - topY;
-      const val = state.power && tempC !== null ? Math.max(minT, Math.min(maxT, tempC)) : minT;
-      const frac = (val - minT) / (maxT - minT);
-      const yTop = bottomY - frac * heightPx;
-      const h = (242 - yTop);
-      col.setAttribute('y', yTop.toFixed(1));
-      col.setAttribute('height', Math.max(8, h).toFixed(1));
+      const bar = document.getElementById(`mercuryLiquid_${containerId}`);
+      const tube = document.getElementById(`mercuryTube_${containerId}`);
+      if (!bar || !tube) return;
+
+      const minT = -5;
+      const maxT = 40;
+      const tubeHeight = tube.clientHeight || 225;
+
+      if ((!state.power && containerId !== 'thermoBox_airport') || tempC === null || Number.isNaN(tempC)) {
+        bar.style.height = '0px';
+        return;
+      }
+
+      const clamped = Math.max(minT, Math.min(maxT, tempC));
+      const frac = (clamped - minT) / (maxT - minT);
+      const px = Math.max(4, tubeHeight * frac);
+      bar.style.height = `${px.toFixed(1)}px`;
     }
 
-    /**
-     * 2. ИЗЧИСТЕН БАРОМЕТЪР — САМО НАДПИС "BAROMETER", СТОЙНОСТИ ПРЕЗ 10 hPa И ОСНОВНА СТРЕЛКА
-     */
-    function buildAntiqueBarometer(containerId, options = {}) {
+    /* ============================================================================
+       3. ИЗЧИСТЕНИ АНЕРОИДНИ БАРОМЕТРИ (940–1050 hPa, само BAROMETER)
+       ============================================================================ */
+    function buildAntiqueBarometer(containerId, { minHpa = 940, maxHpa = 1050, prefix = 'local' } = {}) {
       const container = document.getElementById(containerId);
       if (!container) return;
 
-      const { minHpa = 940, maxHpa = 1050, prefix = 'local' } = options;
       const cx = 150, cy = 150;
       const startDeg = -135;
       const endDeg = 135;
-      const spanDeg = endDeg - startDeg;
+      const totalDeg = endDeg - startDeg;
+      const span = maxHpa - minHpa;
 
-      let ticksHtml = '';
+      let marks = '';
       for (let p = minHpa; p <= maxHpa; p += 1) {
-        const frac = (p - minHpa) / (maxHpa - minHpa);
-        const deg = startDeg + frac * spanDeg;
+        const frac = (p - minHpa) / span;
+        const deg = startDeg + frac * totalDeg;
         const rad = (deg - 90) * (Math.PI / 180);
+
         const isMajor = p % 10 === 0;
-        const isMid = p % 5 === 0 && !isMajor;
+        const isFive = p % 5 === 0 && !isMajor;
 
-        const rOut = 128;
-        const rIn = isMajor ? 110 : (isMid ? 117 : 122);
-        const x1 = cx + rIn * Math.cos(rad);
-        const y1 = cy + rIn * Math.sin(rad);
-        const x2 = cx + rOut * Math.cos(rad);
-        const y2 = cy + rOut * Math.sin(rad);
+        const rOuter = 134;
+        const rInner = isMajor ? 116 : (isFive ? 122 : 127);
+        const sw = isMajor ? 2.1 : (isFive ? 1.3 : 0.75);
 
-        ticksHtml += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#24180c" stroke-width="${isMajor ? 2.2 : (isMid ? 1.3 : 0.75)}" />`;
+        const x1 = cx + rInner * Math.cos(rad);
+        const y1 = cy + rInner * Math.sin(rad);
+        const x2 = cx + rOuter * Math.cos(rad);
+        const y2 = cy + rOuter * Math.sin(rad);
+
+        marks += `<line x1="${x1.toFixed(1)}" y1="${y1.toFixed(1)}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="#23170b" stroke-width="${sw}" />`;
 
         if (isMajor) {
-          const rTxt = 92;
-          const tx = cx + rTxt * Math.cos(rad);
-          const ty = cy + rTxt * Math.sin(rad);
-          ticksHtml += `<text x="${tx.toFixed(1)}" y="${(ty + 4).toFixed(1)}" text-anchor="middle" font-family="Playfair Display, serif" font-size="12" font-weight="800" fill="#24180c">${p}</text>`;
+          const rText = 98;
+          const tx = cx + rText * Math.cos(rad);
+          const ty = cy + rText * Math.sin(rad) + 4;
+          marks += `<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle" font-family="Playfair Display, serif" font-size="13.5" font-weight="800" fill="#23170b">${p}</text>`;
         }
       }
 
       container.innerHTML = `
         <svg viewBox="0 0 300 300" class="w-full h-full block">
-          <circle cx="150" cy="150" r="134" fill="none" stroke="#6b4c1e" stroke-width="1.4" />
-          <circle cx="150" cy="150" r="128" fill="none" stroke="#24180c" stroke-width="1.6" />
+          <defs>
+            <radialGradient id="${prefix}BrassCap" cx="35%" cy="35%" r="65%">
+              <stop offset="0%" stop-color="#f7e4a8" />
+              <stop offset="60%" stop-color="#b88930" />
+              <stop offset="100%" stop-color="#4f3609" />
+            </radialGradient>
+          </defs>
 
-          ${ticksHtml}
+          <circle cx="150" cy="150" r="139" fill="none" stroke="#6e4f19" stroke-width="1.4" />
+          <circle cx="150" cy="150" r="115" fill="none" stroke="#8a6828" stroke-width="0.9" opacity="0.7" />
+          <circle cx="150" cy="150" r="56" fill="none" stroke="#8a6828" stroke-width="0.8" opacity="0.55" />
 
-          <!-- Само надпис BAROMETER и мерна единица hPa -->
-          <text x="150" y="114" text-anchor="middle" font-family="Playfair Display, serif" font-size="15" font-weight="800" fill="#24180c" letter-spacing="2">BAROMETER</text>
-          <text x="150" y="204" text-anchor="middle" font-family="Playfair Display, serif" font-size="13.5" font-weight="800" fill="#24180c" letter-spacing="1">hPa</text>
+          ${marks}
 
-          <!-- Основна стоманена барометрична стрелка -->
-          <g id="${prefix}_baroNeedle" class="antique-needle" style="transform-origin: 150px 150px; transform: rotate(-135deg);">
-            <polygon points="148,150 152,150 150.4,26 149.6,26" fill="#17222e" />
-            <polygon points="150,23 145,42 150,37 155,42" fill="#17222e" />
-            <polygon points="147,150 153,150 151.5,186 148.5,186" fill="#17222e" />
-            <circle cx="150" cy="188" r="6" fill="none" stroke="#17222e" stroke-width="2.5" />
+          <text x="150" y="114" text-anchor="middle" font-family="Cinzel, serif" font-size="13" font-weight="800" letter-spacing="2.2" fill="#23170b">BAROMETER</text>
+          <text x="150" y="198" text-anchor="middle" font-family="Playfair Display, serif" font-size="13" font-weight="700" fill="#4a3312">hPa</text>
+
+          <g id="${prefix}BaroNeedle" class="needle-smooth" style="transform: rotate(-135deg);">
+            <polygon points="150,26 146.5,150 150,182 153.5,150" fill="#162133" stroke="#0b101a" stroke-width="0.7" />
+            <circle cx="150" cy="176" r="5.5" fill="none" stroke="#162133" stroke-width="2.2" />
           </g>
 
-          <circle cx="150" cy="150" r="11" fill="#d4af5a" stroke="#473108" stroke-width="1.8" />
-          <circle cx="150" cy="150" r="4.5" fill="#785616" />
-          <line x1="146" y1="150" x2="154" y2="150" stroke="#291b04" stroke-width="1.4" />
+          <circle cx="150" cy="150" r="11" fill="url(#${prefix}BrassCap)" stroke="#382506" stroke-width="1.4" />
+          <circle cx="150" cy="150" r="3" fill="#382506" />
         </svg>
-        <div class="glass-sheen rounded-full"></div>
+        <div class="glass-sheen"></div>
       `;
     }
 
-    function setBarometerNeedle(prefix, hpaVal, minHpa = 940, maxHpa = 1050) {
-      const needle = document.getElementById(`${prefix}_baroNeedle`);
+    function updateBarometerNeedle(prefix, hpaValue, minHpa = 940, maxHpa = 1050) {
+      const needle = document.getElementById(`${prefix}BaroNeedle`);
       if (!needle) return;
-      const shouldUpdate = prefix === 'airport' || state.power;
-      const val = shouldUpdate && hpaVal !== null
-        ? Math.max(minHpa, Math.min(maxHpa, hpaVal))
-        : minHpa;
-      const frac = (val - minHpa) / (maxHpa - minHpa);
-      const deg = -135 + frac * 270;
+      if (!state.power || hpaValue === null || Number.isNaN(hpaValue)) {
+        needle.style.transform = 'rotate(-135deg)';
+        return;
+      }
+      const clamped = Math.max(minHpa, Math.min(maxHpa, hpaValue));
+      const deg = -135 + ((clamped - minHpa) / (maxHpa - minHpa)) * 270;
       needle.style.transform = `rotate(${deg.toFixed(2)}deg)`;
     }
 
-    /**
-     * 3. АНТИЧЕН ХИГРОМЕТЪР И МОРСКИ КОМПАС ЗА ЛЕТИЩЕТО
-     */
-    function buildAirportHygrometer(containerId) {
+    /* ============================================================================
+       4. ЛЕТИЩЕН ХИГРОМЕТЪР И КОМПАС / ВЕТРОПОКАЗАТЕЛ
+       ============================================================================ */
+    function buildHygrometer(containerId) {
       const container = document.getElementById(containerId);
       if (!container) return;
-      const cx = 150, cy = 150, startDeg = -130, endDeg = 130, span = 260;
 
-      let ticks = '';
-      for (let rh = 0; rh <= 100; rh += 2) {
-        const frac = rh / 100;
-        const deg = startDeg + frac * span;
-        const rad = (deg - 90) * (Math.PI / 180);
-        const isMajor = rh % 10 === 0;
-        const rIn = isMajor ? 110 : 118;
-        const rOut = 126;
-        ticks += `<line x1="${(cx + rIn * Math.cos(rad)).toFixed(1)}" y1="${(cy + rIn * Math.sin(rad)).toFixed(1)}" x2="${(cx + rOut * Math.cos(rad)).toFixed(1)}" y2="${(cy + rOut * Math.sin(rad)).toFixed(1)}" stroke="#24180c" stroke-width="${isMajor ? 2 : 0.9}" />`;
-        if (isMajor) {
-          const tx = cx + 94 * Math.cos(rad);
-          const ty = cy + 94 * Math.sin(rad);
-          ticks += `<text x="${tx.toFixed(1)}" y="${(ty + 4).toFixed(1)}" text-anchor="middle" font-family="Playfair Display, serif" font-size="11.5" font-weight="800" fill="#24180c">${rh}</text>`;
-        }
-      }
-
-      container.innerHTML = `
-        <svg viewBox="0 0 300 300" class="w-full h-full block">
-          <circle cx="150" cy="150" r="126" fill="none" stroke="#24180c" stroke-width="1.4" />
-          ${ticks}
-          <text x="150" y="112" text-anchor="middle" font-family="Playfair Display, serif" font-size="14" font-weight="800" fill="#24180c" letter-spacing="1.5">HYGROMETER</text>
-          <text x="150" y="205" text-anchor="middle" font-family="Playfair Display, serif" font-size="13" font-weight="800" fill="#1b4f9c">% RH</text>
-
-          <g id="airport_hygroNeedle" class="antique-needle" style="transform-origin: 150px 150px; transform: rotate(20deg);">
-            <polygon points="148,150 152,150 150.4,28 149.6,28" fill="#1b4f9c" />
-            <polygon points="147.5,150 152.5,150 151,182 149,182" fill="#1b4f9c" />
-          </g>
-          <circle cx="150" cy="150" r="10" fill="#d4af5a" stroke="#473108" stroke-width="1.8" />
-        </svg>
-        <div class="glass-sheen rounded-full"></div>
-      `;
-    }
-
-    function buildAntiqueCompass(containerId) {
-      const container = document.getElementById(containerId);
-      if (!container) return;
       const cx = 150, cy = 150;
-
-      let ticks = '';
-      for (let deg = 0; deg < 360; deg += 5) {
+      let marks = '';
+      for (let h = 0; h <= 100; h += 2) {
+        const deg = -135 + (h / 100) * 270;
         const rad = (deg - 90) * (Math.PI / 180);
-        const isMajor = deg % 30 === 0;
-        const isMid = deg % 15 === 0 && !isMajor;
-        const rIn = isMajor ? 112 : (isMid ? 118 : 122);
-        const rOut = 128;
-        ticks += `<line x1="${(cx + rIn * Math.cos(rad)).toFixed(1)}" y1="${(cy + rIn * Math.sin(rad)).toFixed(1)}" x2="${(cx + rOut * Math.cos(rad)).toFixed(1)}" y2="${(cy + rOut * Math.sin(rad)).toFixed(1)}" stroke="${deg === 0 ? '#b81d18' : '#24180c'}" stroke-width="${isMajor ? 1.8 : 0.8}" />`;
+        const isMajor = h % 10 === 0;
+        const rOut = 134;
+        const rIn = isMajor ? 116 : 125;
 
-        if (isMajor && deg % 90 !== 0) {
+        marks += `<line x1="${(cx + rIn * Math.cos(rad)).toFixed(1)}" y1="${(cy + rIn * Math.sin(rad)).toFixed(1)}" x2="${(cx + rOut * Math.cos(rad)).toFixed(1)}" y2="${(cy + rOut * Math.sin(rad)).toFixed(1)}" stroke="#23170b" stroke-width="${isMajor ? 2 : 0.9}" />`;
+
+        if (isMajor) {
           const tx = cx + 98 * Math.cos(rad);
-          const ty = cy + 98 * Math.sin(rad);
-          ticks += `<text x="${tx.toFixed(1)}" y="${(ty + 3.5).toFixed(1)}" text-anchor="middle" font-family="Courier Prime, monospace" font-size="9.5" font-weight="700" fill="#4f3a22">${deg}°</text>`;
+          const ty = cy + 98 * Math.sin(rad) + 4;
+          marks += `<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle" font-family="Playfair Display, serif" font-size="13" font-weight="800" fill="#23170b">${h}</text>`;
         }
       }
 
       container.innerHTML = `
         <svg viewBox="0 0 300 300" class="w-full h-full block">
-          <circle cx="150" cy="150" r="128" fill="none" stroke="#24180c" stroke-width="1.5" />
-          <circle cx="150" cy="150" r="82" fill="none" stroke="#8c6823" stroke-width="1" />
-          ${ticks}
+          <circle cx="150" cy="150" r="139" fill="none" stroke="#6e4f19" stroke-width="1.4" />
+          ${marks}
+          <text x="150" y="114" text-anchor="middle" font-family="Cinzel, serif" font-size="13" font-weight="800" letter-spacing="2" fill="#23170b">HYGROMETER</text>
+          <text x="150" y="198" text-anchor="middle" font-family="Playfair Display, serif" font-size="13" font-weight="700" fill="#4a3312">% RH</text>
 
-          <g opacity="0.32">
-            <polygon points="150,68 158,142 150,150 142,142" fill="#b81d18" />
-            <polygon points="150,232 158,158 150,150 142,158" fill="#24180c" />
-            <polygon points="68,150 142,142 150,150 142,158" fill="#24180c" />
-            <polygon points="232,150 158,142 150,150 158,158" fill="#24180c" />
-            <polygon points="94,94 146,144 150,150 144,146" fill="#6b4423" />
-            <polygon points="206,94 156,144 150,150 154,146" fill="#6b4423" />
-            <polygon points="94,206 144,154 150,150 146,156" fill="#6b4423" />
-            <polygon points="206,206 156,154 150,150 154,156" fill="#6b4423" />
+          <g id="airportHygroNeedle" class="needle-smooth" style="transform: rotate(0deg);">
+            <polygon points="150,28 147,150 150,178 153,150" fill="#8f1d18" stroke="#3b0907" stroke-width="0.7" />
           </g>
-
-          <text x="150" y="54" text-anchor="middle" font-family="Playfair Display, serif" font-size="18" font-weight="800" fill="#b81d18">N</text>
-          <text x="250" y="156" text-anchor="middle" font-family="Playfair Display, serif" font-size="16" font-weight="800" fill="#24180c">E</text>
-          <text x="150" y="258" text-anchor="middle" font-family="Playfair Display, serif" font-size="16" font-weight="800" fill="#24180c">S</text>
-          <text x="50" y="156" text-anchor="middle" font-family="Playfair Display, serif" font-size="16" font-weight="800" fill="#24180c">W</text>
-
-          <g id="airport_windNeedle" class="antique-needle" style="transform-origin: 150px 150px; transform: rotate(280deg);">
-            <line x1="150" y1="226" x2="150" y2="38" stroke="#17222e" stroke-width="3" />
-            <polygon points="150,28 141,54 150,47 159,54" fill="#b81d18" stroke="#24180c" stroke-width="0.8" />
-            <polygon points="145,205 155,205 158,232 150,224 142,232" fill="#17222e" />
-          </g>
-
-          <circle cx="150" cy="150" r="11" fill="#d4af5a" stroke="#473108" stroke-width="1.8" />
-          <circle cx="150" cy="150" r="4" fill="#24180c" />
+          <circle cx="150" cy="150" r="10.5" fill="#c99e44" stroke="#382506" stroke-width="1.4" />
         </svg>
-        <div class="glass-sheen rounded-full"></div>
+        <div class="glass-sheen"></div>
       `;
     }
 
-    /**
-     * 4. ПАРСЕР НА ДАННИТЕ ОТ PIC16F18325
-     */
-    function parseSerialLine(rawLine) {
-      if (!state.power) return;
-      const line = rawLine.trim();
-      if (!line) return;
-
-      appendSerialLog(line);
-      flashPulseLamp();
-
-      let matched = false;
-
-      const m1820 = line.match(/MAX31820:\s*([+-]?\d+(?:\.\d+)?)\s*°?C/i);
-      if (m1820) {
-        state.sensors.max31820 = parseFloat(m1820[1]);
-        matched = true;
-      }
-
-      const mMpl = line.match(/MPL3115A2:\s*([+-]?\d+(?:\.\d+)?)\s*°?C,\s*P\s*(\d+(?:\.\d+)?)\s*Pa/i);
-      if (mMpl) {
-        state.sensors.mpl3115Temp = parseFloat(mMpl[1]);
-        state.sensors.pressureHpa = parseFloat(mMpl[2]) / 100.0;
-        matched = true;
-      }
-
-      const m1865 = line.match(/MAX31865:\s*([+-]?\d+(?:\.\d+)?)\s*°?C/i);
-      if (m1865) {
-        state.sensors.max31865 = parseFloat(m1865[1]);
-        matched = true;
-      }
-
-      const genericTemp = line.match(/^([+-]?\d+(?:\.\d+)?)\s*°?C(?:\s*$)/i);
-      if (genericTemp) {
-        state.sensors.max31820 = parseFloat(genericTemp[1]);
-        matched = true;
-      }
-
-      const genericPressure = line.match(/^(\d+(?:\.\d+)?)\s*Pa\s*$/i);
-      if (genericPressure) {
-        state.sensors.pressureHpa = parseFloat(genericPressure[1]) / 100.0;
-        matched = true;
-      }
-
-      if (matched) {
-        document.getElementById('lastPacketTime').textContent =
-          new Date().toLocaleTimeString('bg-BG', { hour12: false });
-        updateAllLocalInstruments();
-        updateAirportDelta();
-      }
-      return matched;
+    function updateHygrometerNeedle(humidity) {
+      const needle = document.getElementById('airportHygroNeedle');
+      if (!needle) return;
+      const clamped = Math.max(0, Math.min(100, humidity));
+      const deg = -135 + (clamped / 100) * 270;
+      needle.style.transform = `rotate(${deg.toFixed(1)}deg)`;
     }
 
-    function updateAllLocalInstruments() {
-      const s = state.sensors;
+    function buildCompassDial(containerId) {
+      const container = document.getElementById(containerId);
+      if (!container) return;
 
-      updateMercuryColumn('max31820', s.max31820);
-      document.getElementById('readout_max31820').textContent =
-        state.power ? `${s.max31820 >= 0 ? '+' : ''}${s.max31820.toFixed(2)} °C` : '--.-- °C';
+      const cx = 150, cy = 150;
+      const cardinals = { 0: 'N', 45: 'NE', 90: 'E', 135: 'SE', 180: 'S', 225: 'SW', 270: 'W', 315: 'NW' };
+      let marks = '';
 
-      updateMercuryColumn('mpl3115', s.mpl3115Temp);
-      document.getElementById('readout_mpl3115').textContent =
-        state.power ? `${s.mpl3115Temp >= 0 ? '+' : ''}${s.mpl3115Temp.toFixed(2)} °C` : '--.-- °C';
+      for (let d = 0; d < 360; d += 5) {
+        const rad = (d - 90) * (Math.PI / 180);
+        const isMain = d % 45 === 0;
+        const isTen = d % 10 === 0;
+        const rOut = 135;
+        const rIn = isMain ? 116 : (isTen ? 124 : 129);
 
-      updateMercuryColumn('max31865', s.max31865);
-      document.getElementById('readout_max31865').textContent =
-        state.power ? `${s.max31865 >= 0 ? '+' : ''}${s.max31865.toFixed(2)} °C` : '--.-- °C';
+        marks += `<line x1="${(cx + rIn * Math.cos(rad)).toFixed(1)}" y1="${(cy + rIn * Math.sin(rad)).toFixed(1)}" x2="${(cx + rOut * Math.cos(rad)).toFixed(1)}" y2="${(cy + rOut * Math.sin(rad)).toFixed(1)}" stroke="#23170b" stroke-width="${isMain ? 2.1 : 0.9}" />`;
 
-      setBarometerNeedle('local', s.pressureHpa, 940, 1050);
-      document.getElementById('readout_localPress').textContent =
-        state.power ? `${s.pressureHpa.toFixed(1)} hPa` : '----.- hPa';
+        if (cardinals[d]) {
+          const isCardinal = d % 90 === 0;
+          const rTxt = 98;
+          const tx = cx + rTxt * Math.cos(rad);
+          const ty = cy + rTxt * Math.sin(rad) + 4.5;
+          marks += `<text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" text-anchor="middle" font-family="Cinzel, serif" font-size="${isCardinal ? 15 : 11}" font-weight="800" fill="${d === 0 ? '#c81d18' : '#23170b'}">${cardinals[d]}</text>`;
+        }
+      }
+
+      container.innerHTML = `
+        <svg viewBox="0 0 300 300" class="w-full h-full block">
+          <circle cx="150" cy="150" r="139" fill="none" stroke="#6e4f19" stroke-width="1.4" />
+          <polygon points="150,74 160,140 226,150 160,160 150,226 140,160 74,150 140,140" fill="none" stroke="#8a6828" stroke-width="1.1" opacity="0.6" />
+          <polygon points="102,102 150,138 198,102 162,150 198,198 150,162 102,198 138,150" fill="none" stroke="#8a6828" stroke-width="0.9" opacity="0.45" />
+          ${marks}
+
+          <g id="airportWindNeedle" class="needle-smooth" style="transform: rotate(290deg);">
+            <polygon points="150,26 143,54 150,47 157,54" fill="#c81d18" stroke="#3b0907" stroke-width="0.8" />
+            <line x1="150" y1="46" x2="150" y2="254" stroke="#1b2638" stroke-width="3.2" />
+            <polygon points="145,244 155,244 158,266 150,258 142,266" fill="#1b2638" />
+          </g>
+          <circle cx="150" cy="150" r="10.5" fill="#c99e44" stroke="#382506" stroke-width="1.4" />
+        </svg>
+        <div class="glass-sheen"></div>
+      `;
     }
 
-    function commitHistorySample() {
-      if (!state.power) return;
-      const s = state.sensors;
-      state.history.push({
-        time: new Date().toLocaleTimeString('bg-BG', { hour12: false }),
-        max31820: s.max31820,
-        mpl3115Temp: s.mpl3115Temp,
-        max31865: s.max31865,
-        pressureHpa: s.pressureHpa
-      });
-      if (state.history.length > 90) state.history.shift();
-      document.getElementById('recordCounter').textContent = `ЗАПИСИ НА ЛЕНТАТА: ${state.history.length}`;
-      renderBothCharts();
+    function updateCompassNeedle(dirDeg) {
+      const needle = document.getElementById('airportWindNeedle');
+      if (!needle) return;
+      needle.style.transform = `rotate(${dirDeg}deg)`;
     }
 
-    /**
-     * 5. ДВЕ ОТДЕЛНИ ГРАФИКИ С ИНТЕРАКТИВЕН HOVER
-     */
-    let hoverTempIdx = -1;
-    let hoverPressIdx = -1;
-
-    function drawAntiqueGrid(ctx, w, h, topLabel, midLabel, botLabel) {
-      ctx.fillStyle = state.power ? '#f7efd9' : '#c4b89c';
-      ctx.fillRect(0, 0, w, h);
-
-      ctx.lineWidth = 0.5;
-      ctx.strokeStyle = 'rgba(138, 104, 52, 0.22)';
-      for (let x = 0; x < w; x += 12) {
-        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
+    /* ============================================================================
+       5. САМОПИШЕЩИ РЕГИСТРАТОРИ С ИНТЕРАКТИВЕН HOVER
+       ============================================================================ */
+    function setupRecorderChart({ canvasId, wrapId, tooltipId, series }) {
+      const canvas = document.getElementById(canvasId);
+      const wrap = document.getElementById(wrapId);
+      const tooltip = document.getElementById(tooltipId);
+      if (!canvas || !wrap || !tooltip) {
+        return { render: () => {} };
       }
-      for (let y = 0; y < h; y += 12) {
-        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
-      }
+      let hoverIndex = null;
+      let paperScrollOffset = 0;
 
-      ctx.lineWidth = 1.0;
-      ctx.strokeStyle = 'rgba(115, 82, 34, 0.42)';
-      for (let x = 0; x < w; x += 60) {
-        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
-      }
-      for (let y = 0; y < h; y += 48) {
-        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
-      }
+      function render(advancePaper = false) {
+        if (advancePaper) {
+          paperScrollOffset = (paperScrollOffset + 12) % 16;
+        }
 
-      ctx.fillStyle = '#4f391d';
-      ctx.font = 'bold 10px "Courier Prime", monospace';
-      ctx.fillText(topLabel, 6, 12);
-      ctx.fillText(midLabel, 6, h / 2 + 3);
-      ctx.fillText(botLabel, 6, h - 5);
-    }
+        const dpr = window.devicePixelRatio || 1;
+        const rect = wrap.getBoundingClientRect();
+        const w = Math.max(280, Math.floor(rect.width));
+        const h = Math.max(180, Math.floor(rect.height));
 
-    function renderTemperatureChart() {
-      const canvas = document.getElementById('tempChartCanvas');
-      if (!canvas) return;
-      const dpr = window.devicePixelRatio || 1;
-      const rect = canvas.getBoundingClientRect();
-      canvas.width = rect.width * dpr;
-      canvas.height = rect.height * dpr;
-      const ctx = canvas.getContext('2d');
-      ctx.scale(dpr, dpr);
-      const w = rect.width, h = rect.height;
+        if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
+          canvas.width = w * dpr;
+          canvas.height = h * dpr;
+        }
 
-      const minT = 10, maxT = 35;
-      drawAntiqueGrid(ctx, w, h, '35.0°C', '22.5°C', '10.0°C');
+        const ctx = canvas.getContext('2d');
+        ctx.save();
+        ctx.scale(dpr, dpr);
 
-      const data = state.history;
-      if (data.length < 1) return;
+        const rollW = 24;
+        const padL = 56, padR = 34, padT = 16, padB = 26;
+        const plotW = w - padL - padR;
+        const plotH = h - padT - padB;
 
-      const padL = 16, padR = 16;
-      const stepX = (w - padL - padR) / Math.max(data.length - 1, 15);
+        ctx.fillStyle = '#f6ecd6';
+        ctx.fillRect(0, 0, w, h);
 
-      const getX = (i) => padL + i * stepX;
-      const getY = (val) => {
-        const norm = Math.max(0, Math.min(1, (val - minT) / (maxT - minT)));
-        return h - 14 - norm * (h - 28);
-      };
-
-      const series = [
-        { key: 'max31820',    color: '#b81d18' },
-        { key: 'mpl3115Temp', color: '#1b4f9c' },
-        { key: 'max31865',    color: '#1b6e2c' }
-      ];
-
-      series.forEach(s => {
-        ctx.beginPath();
-        ctx.strokeStyle = s.color;
-        ctx.lineWidth = 2.1;
-        ctx.lineJoin = 'round';
-        data.forEach((pt, i) => {
-          const x = getX(i), y = getY(pt[s.key]);
-          if (i === 0) ctx.moveTo(x, y);
-          else ctx.lineTo(x, y);
-        });
-        ctx.stroke();
-
-        const lastIdx = data.length - 1;
-        ctx.fillStyle = s.color;
-        ctx.beginPath();
-        ctx.arc(getX(lastIdx), getY(data[lastIdx][s.key]), 3.2, 0, Math.PI * 2);
-        ctx.fill();
-      });
-
-      if (hoverTempIdx >= 0 && hoverTempIdx < data.length) {
-        const hx = getX(hoverTempIdx);
-        ctx.strokeStyle = '#8c1c13';
-        ctx.lineWidth = 1.2;
-        ctx.setLineDash([4, 3]);
-        ctx.beginPath();
-        ctx.moveTo(hx, 0);
-        ctx.lineTo(hx, h);
-        ctx.stroke();
-        ctx.setLineDash([]);
-
-        series.forEach(s => {
-          ctx.fillStyle = s.color;
+        ctx.strokeStyle = 'rgba(181, 134, 72, 0.24)';
+        ctx.lineWidth = 0.7;
+        for (let gx = padL - paperScrollOffset; gx <= w - padR + 10; gx += 16) {
+          if (gx < rollW) continue;
           ctx.beginPath();
-          ctx.arc(hx, getY(data[hoverTempIdx][s.key]), 4.5, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.strokeStyle = '#fff8e6';
-          ctx.lineWidth = 1.2;
+          ctx.moveTo(gx, padT);
+          ctx.lineTo(gx, h - padB);
+          ctx.stroke();
+        }
+        for (let gy = padT; gy <= h - padB; gy += 16) {
+          ctx.beginPath();
+          ctx.moveTo(rollW, gy);
+          ctx.lineTo(w - padR + 8, gy);
+          ctx.stroke();
+        }
+
+        let minVal = Infinity, maxVal = -Infinity;
+        const visibleHistory = getVisibleHistory();
+        visibleHistory.forEach(pt => {
+          series.forEach(s => {
+            const v = pt[s.key];
+            if (typeof v === 'number' && !Number.isNaN(v)) {
+              if (v < minVal) minVal = v;
+              if (v > maxVal) maxVal = v;
+            }
+          });
+        });
+
+        if (!Number.isFinite(minVal) || !Number.isFinite(maxVal)) {
+          minVal = series[0].defaultMin;
+          maxVal = series[0].defaultMax;
+        } else {
+          const margin = Math.max(series[0].minPad, (maxVal - minVal) * 0.18);
+          minVal -= margin;
+          maxVal += margin;
+        }
+
+        const ySteps = 4;
+        ctx.font = '11px "Share Tech Mono", monospace';
+        ctx.fillStyle = '#3b2812';
+        ctx.textAlign = 'right';
+        ctx.textBaseline = 'middle';
+
+        for (let i = 0; i <= ySteps; i++) {
+          const frac = i / ySteps;
+          const y = padT + plotH - frac * plotH;
+          const val = minVal + frac * (maxVal - minVal);
+
+          ctx.strokeStyle = 'rgba(115, 78, 30, 0.35)';
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(padL, y);
+          ctx.lineTo(w - padR, y);
+          ctx.stroke();
+
+          ctx.fillText(val.toFixed(series[0].decimals), padL - 6, y);
+        }
+
+        ctx.fillStyle = 'rgba(168, 126, 48, 0.18)';
+        ctx.fillRect(w - padR, padT, 6, plotH);
+        ctx.strokeStyle = '#6e4e1c';
+        ctx.lineWidth = 1.2;
+        ctx.strokeRect(padL, padT, plotW, plotH);
+
+        const count = visibleHistory.length;
+        const penAnchorX = padL + plotW;
+        if (count > 0) {
+          const getX = (idx) => count === 1 ? penAnchorX : padL + (idx / (count - 1)) * plotW;
+          const getY = (val) => padT + plotH - ((val - minVal) / (maxVal - minVal)) * plotH;
+
+          ctx.textAlign = 'center';
+          ctx.textBaseline = 'top';
+          ctx.fillStyle = '#4a3316';
+          const labelIndices = count <= 4
+            ? visibleHistory.map((_, i) => i)
+            : [0, Math.floor((count - 1) / 2), count - 1];
+
+          labelIndices.forEach(idx => {
+            ctx.fillText(visibleHistory[idx].timeLabel, getX(idx), h - padB + 6);
+          });
+
+          series.forEach(s => {
+            ctx.strokeStyle = s.color;
+            ctx.lineWidth = 2.3;
+            ctx.lineJoin = 'round';
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            let started = false;
+            visibleHistory.forEach((pt, idx) => {
+              const v = pt[s.key];
+              if (typeof v !== 'number' || Number.isNaN(v)) return;
+              const x = getX(idx);
+              const y = getY(v);
+              if (!started) {
+                ctx.moveTo(x, y);
+                started = true;
+              } else {
+                ctx.lineTo(x, y);
+              }
+            });
+            ctx.stroke();
+          });
+
+          const lastPoint = visibleHistory[count - 1];
+          const armPivotX = w - 4;
+
+          ctx.strokeStyle = '#755315';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(w - 9, padT - 4);
+          ctx.lineTo(w - 9, h - padB + 4);
+          ctx.stroke();
+
+          series.forEach((item, seriesIndex) => {
+            const value = lastPoint[item.key];
+            if (typeof value !== 'number' || Number.isNaN(value)) return;
+            const tipX = getX(count - 1);
+            const tipY = getY(value);
+            const railY = tipY + (seriesIndex - (series.length - 1) / 2) * 5;
+
+            ctx.strokeStyle = 'rgba(25, 14, 4, 0.35)';
+            ctx.lineWidth = 3.2;
+            ctx.beginPath();
+            ctx.moveTo(armPivotX, railY + 3);
+            ctx.lineTo(tipX + 3, tipY + 3);
+            ctx.stroke();
+
+            const armGradient = ctx.createLinearGradient(tipX, tipY - 3, tipX, tipY + 3);
+            armGradient.addColorStop(0, '#f7e4a6');
+            armGradient.addColorStop(0.5, '#b88930');
+            armGradient.addColorStop(1, '#5e410d');
+            ctx.strokeStyle = armGradient;
+            ctx.lineWidth = 2.8;
+            ctx.beginPath();
+            ctx.moveTo(armPivotX, railY);
+            ctx.lineTo(tipX + 4, tipY);
+            ctx.stroke();
+
+            ctx.fillStyle = '#c5973b';
+            ctx.strokeStyle = '#2b1c04';
+            ctx.lineWidth = 1;
+            ctx.fillRect(w - 13, railY - 4, 8, 8);
+            ctx.strokeRect(w - 13, railY - 4, 8, 8);
+
+            ctx.fillStyle = item.color;
+            ctx.beginPath();
+            ctx.moveTo(tipX, tipY);
+            ctx.lineTo(tipX + 7, tipY - 2.6);
+            ctx.lineTo(tipX + 7, tipY + 2.6);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.arc(tipX, tipY, 3.2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.strokeStyle = '#fff9eb';
+            ctx.lineWidth = 0.9;
+            ctx.stroke();
+          });
+
+          if (hoverIndex !== null && hoverIndex >= 0 && hoverIndex < count) {
+            const hx = getX(hoverIndex);
+            const pt = visibleHistory[hoverIndex];
+
+            ctx.strokeStyle = '#23170b';
+            ctx.lineWidth = 1.1;
+            ctx.setLineDash([4, 3]);
+            ctx.beginPath();
+            ctx.moveTo(hx, padT);
+            ctx.lineTo(hx, padT + plotH);
+            ctx.stroke();
+            ctx.setLineDash([]);
+
+            series.forEach(s => {
+              const v = pt[s.key];
+              if (typeof v === 'number' && !Number.isNaN(v)) {
+                const hy = getY(v);
+                ctx.fillStyle = s.color;
+                ctx.beginPath();
+                ctx.arc(hx, hy, 4.2, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.strokeStyle = '#fff8e7';
+                ctx.lineWidth = 1.3;
+                ctx.stroke();
+              }
+            });
+          }
+        }
+
+        const rollGradient = ctx.createLinearGradient(0, 0, rollW + 6, 0);
+        rollGradient.addColorStop(0, '#8c754d');
+        rollGradient.addColorStop(0.25, '#efe2c4');
+        rollGradient.addColorStop(0.55, '#fffaf0');
+        rollGradient.addColorStop(0.82, '#cbb489');
+        rollGradient.addColorStop(1, '#5e4927');
+
+        const shadowGradient = ctx.createLinearGradient(rollW, 0, rollW + 16, 0);
+        shadowGradient.addColorStop(0, 'rgba(35, 20, 6, 0.42)');
+        shadowGradient.addColorStop(1, 'rgba(35, 20, 6, 0)');
+        ctx.fillStyle = shadowGradient;
+        ctx.fillRect(rollW, 0, 16, h);
+
+        ctx.fillStyle = rollGradient;
+        ctx.fillRect(0, 0, rollW, h);
+
+        ctx.strokeStyle = 'rgba(92, 68, 32, 0.32)';
+        ctx.lineWidth = 0.8;
+        [5, 9, 14, 19].forEach(rollX => {
+          ctx.beginPath();
+          ctx.moveTo(rollX, 0);
+          ctx.lineTo(rollX, h);
           ctx.stroke();
         });
-      }
-    }
 
-    function renderPressureChart() {
-      const canvas = document.getElementById('pressChartCanvas');
-      if (!canvas) return;
-      const dpr = window.devicePixelRatio || 1;
-      const rect = canvas.getBoundingClientRect();
-      canvas.width = rect.width * dpr;
-      canvas.height = rect.height * dpr;
-      const ctx = canvas.getContext('2d');
-      ctx.scale(dpr, dpr);
-      const w = rect.width, h = rect.height;
+        ctx.fillStyle = '#b88930';
+        ctx.strokeStyle = '#382506';
+        ctx.lineWidth = 1;
+        ctx.fillRect(4, 0, rollW - 8, 7);
+        ctx.strokeRect(4, 0, rollW - 8, 7);
+        ctx.fillRect(4, h - 7, rollW - 8, 7);
+        ctx.strokeRect(4, h - 7, rollW - 8, 7);
 
-      const data = state.history;
-      let minP = 940, maxP = 960;
-      if (data.length > 0) {
-        const vals = data.map(d => d.pressureHpa);
-        const lo = Math.min(...vals);
-        const hi = Math.max(...vals);
-        minP = Math.floor((lo - 3) / 5) * 5;
-        maxP = Math.ceil((hi + 3) / 5) * 5;
-        if (maxP - minP < 10) { maxP = minP + 10; }
+        ctx.restore();
       }
 
-      drawAntiqueGrid(ctx, w, h, `${maxP} hPa`, `${((maxP + minP) / 2).toFixed(0)} hPa`, `${minP} hPa`);
+      function handlePointer(clientX, clientY) {
+        const visibleHistory = getVisibleHistory();
+        const count = visibleHistory.length;
+        if (count === 0) return;
 
-      if (data.length < 1) return;
+        const rect = wrap.getBoundingClientRect();
+        const padL = 56, padR = 34;
+        const plotW = rect.width - padL - padR;
+        const relX = Math.max(0, Math.min(plotW, clientX - rect.left - padL));
 
-      const padL = 16, padR = 16;
-      const stepX = (w - padL - padR) / Math.max(data.length - 1, 15);
-      const getX = (i) => padL + i * stepX;
-      const getY = (val) => {
-        const norm = Math.max(0, Math.min(1, (val - minP) / (maxP - minP)));
-        return h - 14 - norm * (h - 28);
-      };
+        const idx = count === 1 ? 0 : Math.round((relX / plotW) * (count - 1));
+        hoverIndex = idx;
 
-      ctx.beginPath();
-      ctx.strokeStyle = '#6b2416';
-      ctx.lineWidth = 2.3;
-      ctx.lineJoin = 'round';
-      data.forEach((pt, i) => {
-        const x = getX(i), y = getY(pt.pressureHpa);
-        if (i === 0) ctx.moveTo(x, y);
-        else ctx.lineTo(x, y);
-      });
-      ctx.stroke();
+        const pt = visibleHistory[idx];
+        let html = `<div class="font-bold border-b border-amber-800/30 pb-0.5 mb-1">Час: ${pt.timeLabel}</div>`;
+        series.forEach(s => {
+          const val = pt[s.key];
+          const formatted = typeof val === 'number' ? val.toFixed(s.decimals) + ' ' + s.unit : '--';
+          html += `<div style="color:${s.color}; font-weight:700;">${s.label}: ${formatted}</div>`;
+        });
 
-      const lastIdx = data.length - 1;
-      ctx.fillStyle = '#6b2416';
-      ctx.beginPath();
-      ctx.arc(getX(lastIdx), getY(data[lastIdx].pressureHpa), 3.5, 0, Math.PI * 2);
-      ctx.fill();
-
-      if (hoverPressIdx >= 0 && hoverPressIdx < data.length) {
-        const hx = getX(hoverPressIdx);
-        const hy = getY(data[hoverPressIdx].pressureHpa);
-        ctx.strokeStyle = '#6b2416';
-        ctx.lineWidth = 1.2;
-        ctx.setLineDash([4, 3]);
-        ctx.beginPath();
-        ctx.moveTo(hx, 0);
-        ctx.lineTo(hx, h);
-        ctx.stroke();
-        ctx.setLineDash([]);
-
-        ctx.fillStyle = '#b81d18';
-        ctx.beginPath();
-        ctx.arc(hx, hy, 4.8, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.strokeStyle = '#fff8e6';
-        ctx.lineWidth = 1.3;
-        ctx.stroke();
-      }
-    }
-
-    function renderBothCharts() {
-      renderTemperatureChart();
-      renderPressureChart();
-    }
-
-    function attachChartHover(canvasId, tooltipId, type) {
-      const canvas = document.getElementById(canvasId);
-      const tooltip = document.getElementById(tooltipId);
-      if (!canvas || !tooltip) return;
-
-      function handleMove(clientX, clientY) {
-        const data = state.history;
-        if (data.length === 0) return;
-
-        const rect = canvas.getBoundingClientRect();
-        const relX = clientX - rect.left;
-        const padL = 16, padR = 16;
-        const stepX = (rect.width - padL - padR) / Math.max(data.length - 1, 15);
-        let idx = Math.round((relX - padL) / stepX);
-        idx = Math.max(0, Math.min(data.length - 1, idx));
-
-        const pt = data[idx];
-        if (type === 'temp') {
-          hoverTempIdx = idx;
-          tooltip.innerHTML = `
-            <div style="border-bottom:1px solid #8c6823; margin-bottom:3px; padding-bottom:2px;">🕒 ЧАС: ${pt.time}</div>
-            <div style="color:#b81d18;">● MAX31820:  ${pt.max31820 >= 0 ? '+' : ''}${pt.max31820.toFixed(2)} °C</div>
-            <div style="color:#1b4f9c;">● MPL3115A2: ${pt.mpl3115Temp >= 0 ? '+' : ''}${pt.mpl3115Temp.toFixed(2)} °C</div>
-            <div style="color:#1b6e2c;">● MAX31865:  ${pt.max31865 >= 0 ? '+' : ''}${pt.max31865.toFixed(2)} °C</div>
-          `;
-          renderTemperatureChart();
-        } else {
-          hoverPressIdx = idx;
-          tooltip.innerHTML = `
-            <div style="border-bottom:1px solid #8c6823; margin-bottom:3px; padding-bottom:2px;">🕒 ЧАС: ${pt.time}</div>
-            <div style="color:#6b2416;">● НАЛЯГАНЕ: ${pt.pressureHpa.toFixed(2)} hPa</div>
-            <div style="color:#4f391d;">  (${(pt.pressureHpa * 100).toFixed(2)} Pa)</div>
-          `;
-          renderPressureChart();
-        }
-
+        tooltip.innerHTML = html;
         tooltip.style.display = 'block';
-        const tipW = tooltip.offsetWidth || 160;
-        let leftPos = relX + 14;
-        if (leftPos + tipW > rect.width - 6) {
-          leftPos = relX - tipW - 14;
-        }
-        tooltip.style.left = `${Math.max(6, leftPos)}px`;
-        tooltip.style.top = `12px`;
+
+        const tipW = tooltip.offsetWidth || 150;
+        const leftPos = (clientX - rect.left + 14 + tipW > rect.width)
+          ? Math.max(6, clientX - rect.left - tipW - 12)
+          : (clientX - rect.left + 14);
+        const topPos = Math.max(6, Math.min(rect.height - 75, clientY - rect.top - 18));
+
+        tooltip.style.left = `${leftPos}px`;
+        tooltip.style.top = `${topPos}px`;
+        render();
       }
 
-      canvas.addEventListener('mousemove', (e) => handleMove(e.clientX, e.clientY));
+      canvas.addEventListener('mousemove', (e) => handlePointer(e.clientX, e.clientY));
       canvas.addEventListener('touchmove', (e) => {
-        if (e.touches.length > 0) {
-          handleMove(e.touches[0].clientX, e.touches[0].clientY);
+        if (e.touches && e.touches[0]) {
+          handlePointer(e.touches[0].clientX, e.touches[0].clientY);
         }
       }, { passive: true });
 
-      canvas.addEventListener('mouseleave', () => {
+      const clearHover = () => {
+        hoverIndex = null;
         tooltip.style.display = 'none';
-        if (type === 'temp') { hoverTempIdx = -1; renderTemperatureChart(); }
-        else { hoverPressIdx = -1; renderPressureChart(); }
+        render();
+      };
+      canvas.addEventListener('mouseleave', clearHover);
+      canvas.addEventListener('touchend', clearHover);
+
+      return { render };
+    }
+
+    let tempRecorder = null;
+    let pressRecorder = null;
+
+    /* ============================================================================
+       6. ОБНОВЯВАНЕ НА ВСИЧКИ ЛОКАЛНИ И ЛЕТИЩНИ УРЕДИ
+       ============================================================================ */
+    function refreshAllInstruments() {
+      const s = state.sensors;
+
+      // 3-те локални цветни термометъра (Червен, Син, Зелен)
+      updateMercuryColumn('thermoBox_max31820', s.max31820);
+      updateMercuryColumn('thermoBox_mpl3115', s.mpl3115_temp);
+      updateMercuryColumn('thermoBox_max31865', s.max31865);
+
+      document.getElementById('readout_max31820').textContent = state.power
+        ? `${s.max31820 >= 0 ? '+' : ''}${s.max31820.toFixed(1)} °C` : '---.- °C';
+      document.getElementById('readout_mpl3115').textContent = state.power
+        ? `${s.mpl3115_temp >= 0 ? '+' : ''}${s.mpl3115_temp.toFixed(1)} °C` : '---.- °C';
+      document.getElementById('readout_max31865').textContent = state.power
+        ? `${s.max31865 >= 0 ? '+' : ''}${s.max31865.toFixed(1)} °C` : '---.- °C';
+
+      // Локален барометър
+      updateBarometerNeedle('local', s.mpl3115_press, 940, 1050);
+      document.getElementById('readout_local_pressure').textContent = state.power
+        ? `${s.mpl3115_press.toFixed(1)} hPa` : '----.- hPa';
+
+      updateBarometricTrend();
+
+      // Летищни уреди
+      const a = state.airport;
+      updateMercuryColumn('thermoBox_airport', a.temp);
+      document.getElementById('readout_airport_temp').textContent =
+        `${a.temp >= 0 ? '+' : ''}${a.temp.toFixed(1)} °C`;
+
+      updateBarometerNeedle('airport', a.press, 940, 1050);
+      document.getElementById('readout_airport_press').textContent = `${a.press.toFixed(1)} hPa`;
+
+      updateHygrometerNeedle(a.humidity);
+      document.getElementById('readout_airport_hum').textContent = `${Math.round(a.humidity)} % RH`;
+
+      updateCompassNeedle(a.windDir);
+      document.getElementById('readout_airport_wind').textContent =
+        `${String(Math.round(a.windDir)).padStart(3, '0')}° • ${Math.round(a.windSpeed)} kt`;
+
+      // Разлика между локален сензор и летището
+      const deltaBadge = document.getElementById('airportDeltaBadge');
+      if (state.power) {
+        const dT = s.mpl3115_temp - a.temp;
+        const dP = s.mpl3115_press - a.press;
+        deltaBadge.textContent = `ΔT: ${dT >= 0 ? '+' : ''}${dT.toFixed(1)}°C • ΔP: ${dP >= 0 ? '+' : ''}${dP.toFixed(1)} hPa`;
+      } else {
+        deltaBadge.textContent = 'ΔT: --.-°C • ΔP: --.- hPa';
+      }
+
+      if (tempRecorder) tempRecorder.render();
+      if (pressRecorder) pressRecorder.render();
+      evaluateAlarms();
+    }
+
+    function commitHistorySample() {
+      if (!state.power || !state.serialConnected) return;
+      const now = new Date();
+      const timeLabel = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+
+      state.history.push({
+        timestamp: now.getTime(),
+        timeLabel,
+        max31820: state.sensors.max31820,
+        mpl3115: state.sensors.mpl3115_temp,
+        max31865: state.sensors.max31865,
+        pressure: state.sensors.mpl3115_press
+      });
+
+      if (state.history.length > MAX_STORED_HISTORY) {
+        state.history.shift();
+      }
+
+      tempRecorder?.render(true);
+      pressRecorder?.render(true);
+      refreshAllInstruments();
+    }
+
+    /* ============================================================================
+       БАРОМЕТРИЧНА ТЕНДЕНЦИЯ (НАЛЯВО = ПАДА, НАГОРЕ = СТАБИЛНО, НАДЯСНО = РАСТЕ)
+       ============================================================================ */
+    function updateBarometricTrend() {
+      const needle = document.getElementById('baroTrendNeedle');
+      const label = document.getElementById('baroTrendText');
+      if (!needle || !label) return;
+
+      if (!state.power || state.history.length < 2) {
+        needle.style.transform = 'rotate(0deg)';
+        label.textContent = 'СТАБИЛНО (0.0 hPa)';
+        label.className = 'text-xs font-bold text-amber-100';
+        return;
+      }
+
+      // Сравняваме текущото налягане с по-ранно измерване от историята (до ~15 отчитания назад)
+      const lookbackIdx = Math.max(0, state.history.length - 12);
+      const oldP = state.history[lookbackIdx].pressure;
+      const curP = state.sensors.mpl3115_press;
+      const diff = curP - oldP;
+
+      if (diff <= -0.35) {
+        // Пада -> стрелката сочи наляво (-55°)
+        needle.style.transform = 'rotate(-55deg)';
+        label.textContent = `ПАДА (${diff.toFixed(1)} hPa)`;
+        label.className = 'text-xs font-bold text-rose-300';
+      } else if (diff >= 0.35) {
+        // Повишава се -> стрелката сочи надясно (+55°)
+        needle.style.transform = 'rotate(55deg)';
+        label.textContent = `ПОКАЧВА СЕ (+${diff.toFixed(1)} hPa)`;
+        label.className = 'text-xs font-bold text-emerald-300';
+      } else {
+        // Без промяна -> стрелката сочи право нагоре (0°)
+        needle.style.transform = 'rotate(0deg)';
+        label.textContent = `СТАБИЛНО (${diff >= 0 ? '+' : ''}${diff.toFixed(1)} hPa)`;
+        label.className = 'text-xs font-bold text-amber-100';
+      }
+    }
+
+    /* ============================================================================
+       ГОРНО ПАДАЩО МЕНЮ ЗА ЕКСПОРТ В CSV ПО ПЕРИОД (ОТКОГА ДО КОГА)
+       ============================================================================ */
+    function toLocalDatetimeInputStr(ms) {
+      const d = new Date(ms);
+      const pad = (n) => String(n).padStart(2, '0');
+      return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+    }
+
+    function getFilteredExportRecords() {
+      const fromVal = document.getElementById('exportFromInput').value;
+      const toVal = document.getElementById('exportToInput').value;
+      const fromMs = fromVal ? new Date(fromVal).getTime() : -Infinity;
+      const toMs = toVal ? new Date(toVal).getTime() : Infinity;
+
+      return state.history.filter(pt => {
+        const ts = pt.timestamp || Date.now();
+        return ts >= fromMs && ts <= toMs;
       });
     }
 
-    /**
-     * 6. УПРАВЛЕНИЕ НА COM ПОРТОВЕ И ГЛАВЕН ШАЛТЕР ЗАХРАНВАНЕ
-     */
-    async function refreshAuthorizedComPorts() {
-      const sel = document.getElementById('comPortSelect');
-      const currentVal = '';
-
-      sel.innerHTML = '';
-      const placeholder = document.createElement('option');
-      placeholder.value = '';
-      placeholder.textContent = '-- ИЗБЕРЕТЕ ПОРТ --';
-      placeholder.disabled = false;
-      sel.appendChild(placeholder);
-
-      try {
-        const ports = await window.__TAURI__.core.invoke('serial_list');
-        ports.forEach((portPath, index) => {
-          const opt = document.createElement('option');
-          opt.value = portPath;
-          opt.textContent = `CP2102 / COM порт #${index + 1} (${portPath})`;
-          sel.appendChild(opt);
-        });
-        document.getElementById('usbStatusText').textContent =
-          ports.length > 0
-            ? `Намерени COM порта: ${ports.length}`
-            : 'Няма открит COM порт';
-      } catch (error) {
-        appendSerialLog(`[USB] Грешка при обновяване на COM портове: ${error}`);
-        document.getElementById('usbStatusText').textContent =
-          'Грешка при откриване на COM портове';
-      }
-
-      sel.value = '';
+    function updateExportPreviewCount() {
+      const count = getFilteredExportRecords().length;
+      document.getElementById('exportCountPreview').textContent = `Записи: ${count}`;
     }
 
-    async function connectSelectedSource() {
-      const selVal = document.getElementById('comPortSelect').value;
-      const statusEl = document.getElementById('usbStatusText');
-      const refreshButton = document.getElementById('btnRefreshPorts');
-
-      if (!selVal) {
-        statusEl.textContent = 'Изберете COM порт';
-        appendSerialLog('[СИСТЕМА] Не е избран COM порт.');
+    function setExportRangePreset(minutesBack) {
+      if (state.history.length === 0) {
+        const now = Date.now();
+        document.getElementById('exportFromInput').value = toLocalDatetimeInputStr(now - 900000);
+        document.getElementById('exportToInput').value = toLocalDatetimeInputStr(now);
+        updateExportPreviewCount();
         return;
       }
 
-      if (!window.__TAURI__) {
-        statusEl.textContent = 'Грешка: Tauri API не е наличен';
-        appendSerialLog('[ГРЕШКА] Tauri native API не е наличен.');
+      const firstTs = state.history[0].timestamp || Date.now();
+      const lastTs = state.history[state.history.length - 1].timestamp || Date.now();
+
+      if (minutesBack === null) {
+        document.getElementById('exportFromInput').value = toLocalDatetimeInputStr(firstTs);
+        document.getElementById('exportToInput').value = toLocalDatetimeInputStr(lastTs);
+      } else {
+        const startTs = Math.max(firstTs, lastTs - minutesBack * 60 * 1000);
+        document.getElementById('exportFromInput').value = toLocalDatetimeInputStr(startTs);
+        document.getElementById('exportToInput').value = toLocalDatetimeInputStr(lastTs);
+      }
+      updateExportPreviewCount();
+    }
+
+    function toggleExportDrawer(forceOpen) {
+      const drawer = document.getElementById('exportTopDrawer');
+      const backdrop = document.getElementById('exportBackdrop');
+      const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : !drawer.classList.contains('open');
+
+      if (shouldOpen) {
+        setExportRangePreset(null);
+      }
+      drawer.classList.toggle('open', shouldOpen);
+      backdrop.classList.toggle('open', shouldOpen);
+    }
+
+    async function downloadFilteredCsv() {
+      const records = getFilteredExportRecords();
+      if (records.length === 0) {
+        showToast('Няма записани измервания в избрания времеви интервал.');
         return;
       }
+
+      const header = 'Дата и час,MAX31820 (°C),MPL3115A2 (°C),MAX31865 (°C),Атмосферно налягане (hPa)';
+      const rows = records.map(pt => {
+        const dtStr = pt.timestamp ? new Date(pt.timestamp).toLocaleString('bg-BG') : pt.timeLabel;
+        return [
+          `"${dtStr}"`,
+          pt.max31820.toFixed(2),
+          pt.mpl3115.toFixed(2),
+          pt.max31865.toFixed(2),
+          pt.pressure.toFixed(2)
+        ].join(',');
+      });
+
+      const csvContent = '\uFEFF' + [header, ...rows].join('\n');
+      const timestamp = new Date().toISOString().slice(0, 19).replace(/[:T]/g, '-');
+      try {
+        const savedFile = await window.__TAURI__.core.invoke('save_csv', {
+          content: csvContent,
+          suggestedName: `PIC16F18325_log_${timestamp}.csv`
+        });
+        if (!savedFile) return;
+
+        toggleExportDrawer(false);
+        showToast(`Записани са ${records.length} измервания във файл ${savedFile}.`);
+      } catch (error) {
+        const message = error.message || String(error);
+        appendSerialLog(`[CSV] Неуспешен експорт: ${message}`);
+        showToast(`CSV файлът не беше записан: ${message}`);
+      }
+    }
+
+    /* ============================================================================
+       7. ПАРСЕР ЗА PIC16F18325 И ЗАПИС В ИСТОРИЯТА
+       ============================================================================ */
+    function parseSerialLine(rawLine) {
+      if (!rawLine || typeof rawLine !== 'string') return false;
+      const line = rawLine.trim();
+      let updated = false;
+
+      if (!line) return false;
+
+      // MAX31820: +20.93°C
+      const m1820 = line.match(/MAX31820:\s*([+-]?\d+(?:\.\d+)?)/i);
+      if (m1820) {
+        state.sensors.max31820 = parseFloat(m1820[1]);
+        updated = true;
+      }
+
+      // MPL3115A2: +21.12 C, P 94856.50 Pa
+      const mMpl = line.match(/MPL3115A2:\s*([+-]?\d+(?:\.\d+)?)\s*C.*?P\s*([+-]?\d+(?:\.\d+)?)\s*Pa/i);
+      if (mMpl) {
+        state.sensors.mpl3115_temp = parseFloat(mMpl[1]);
+        state.sensors.mpl3115_press = parseFloat(mMpl[2]) / 100.0;
+        updated = true;
+      }
+
+      // MAX31865: +19.42 C (R=107.48 Ohm) — игнорираме съпротивлението R
+      const m1865 = line.match(/MAX31865:\s*([+-]?\d+(?:\.\d+)?)/i);
+      if (m1865) {
+        state.sensors.max31865 = parseFloat(m1865[1]);
+        updated = true;
+      }
+
+      const genericTemp = line.match(/^([+-]?\d+(?:\.\d+)?)\s*°?C\s*$/i);
+      if (genericTemp) {
+        state.sensors.max31820 = parseFloat(genericTemp[1]);
+        updated = true;
+      }
+
+      const genericPressure = line.match(/^([+-]?\d+(?:\.\d+)?)\s*(Pa|hPa|mbar)\s*$/i);
+      if (genericPressure) {
+        const pressure = parseFloat(genericPressure[1]);
+        state.sensors.mpl3115_press = genericPressure[2].toLowerCase() === 'pa'
+          ? pressure / 100
+          : pressure;
+        updated = true;
+      }
+
+      if (updated) {
+        flashRxDataLamp();
+        document.getElementById('lastPacketTime').textContent =
+          new Date().toLocaleTimeString('bg-BG', { hour12: false });
+        refreshAllInstruments();
+      }
+
+      return updated;
+    }
+
+    /* ============================================================================
+       8. Tauri SERIAL API (CP2102 USB-UART @ 115200 BAUD)
+       ============================================================================ */
+    async function populateSerialPortsList() {
+      const select = document.getElementById('portSelect');
+      const prevValue = select.value;
+      select.replaceChildren(new Option('-- ИЗБЕРЕТЕ ПОРТ --', ''));
 
       try {
-        await window.__TAURI__.core.invoke('serial_open', { portName: selVal });
-        state.serialPort = selVal;
-        localStorage.setItem('observatory.selectedPort', selVal);
-        state.mode = 'usb';
-        document.getElementById('lampUsb').classList.add('on');
-        refreshButton.disabled = true;
-        statusEl.textContent = `USB CP2102 СВЪРЗАН • ${selVal} • 115200 BAUD`;
-        appendSerialLog(`[USB-UART] Портът ${selVal} е отворен на 115200 baud, 8N1.`);
-      } catch (err) {
-        const message = typeof err === 'string' ? err : (err?.message || String(err));
-        if (message.includes('ACCESS_DENIED')) {
-          statusEl.textContent = `ДОСТЪП ЗАБРАНЕН • ${selVal}`;
-        } else if (message.includes('PORT_NOT_FOUND')) {
-          statusEl.textContent = `ПОРТЪТ НЕ СЪЩЕСТВУВА • ${selVal}`;
-        } else {
-          statusEl.textContent = `USB връзката не е активна • ${selVal}`;
+        if (!window.__TAURI__?.core) throw new Error('Tauri native API не е наличен');
+        const ports = await window.__TAURI__.core.invoke('serial_list');
+        ports.forEach(portName => {
+          select.add(new Option(portName, portName));
+        });
+        if (ports.includes(prevValue)) select.value = prevValue;
+        document.getElementById('usbStatusText').textContent =
+          ports.length ? `Открити COM портове: ${ports.length}` : 'Няма открит COM порт';
+      } catch (error) {
+        document.getElementById('usbStatusText').textContent = 'Грешка при откриване на COM портове';
+        appendSerialLog(`[USB] Грешка при обновяване на COM портове: ${error}`);
+      }
+    }
+
+    /* ============================================================================
+       ПРОВЕРКА НА АЛАРМИТЕ И ЗВУКОВ ЗУМЕР
+       ============================================================================ */
+    let lastAlarmBeepTime = 0;
+
+    function playVintageBuzzer() {
+      try {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return;
+        const ctx = new AudioCtx();
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sawtooth';
+        osc.frequency.setValueAtTime(440, ctx.currentTime);
+        gain.gain.setValueAtTime(0.06, ctx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.35);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start();
+        osc.stop(ctx.currentTime + 0.36);
+      } catch (e) {}
+    }
+
+    function evaluateAlarms() {
+      const s = state.sensors;
+      const a = state.alarms;
+      const sensorAlarmStates = {
+        max31820: state.power && a.max31820.enabled && (s.max31820 < a.max31820.min || s.max31820 > a.max31820.max),
+        mpl3115_temp: state.power && a.mpl3115.enabled && (s.mpl3115_temp < a.mpl3115.min || s.mpl3115_temp > a.mpl3115.max),
+        max31865: state.power && a.max31865.enabled && (s.max31865 < a.max31865.min || s.max31865 > a.max31865.max),
+        pressure: state.power && a.pressure.enabled && (s.mpl3115_press < a.pressure.min || s.mpl3115_press > a.pressure.max)
+      };
+      const sensorAlarmLampIds = {
+        max31820: 'sensorAlarmLamp_max31820',
+        mpl3115_temp: 'sensorAlarmLamp_mpl3115',
+        max31865: 'sensorAlarmLamp_max31865',
+        pressure: 'sensorAlarmLamp_pressure'
+      };
+
+      Object.entries(sensorAlarmStates).forEach(([sensor, isAlarmActive]) => {
+        document.getElementById(sensorAlarmLampIds[sensor]).classList.toggle('lit', isAlarmActive);
+      });
+      const anyAlarm = Object.values(sensorAlarmStates).some(Boolean);
+      document.getElementById('leftVerticalAlarmLamp').classList.toggle('lit', anyAlarm);
+      document.getElementById('rightVerticalAlarmLamp').classList.toggle('lit', anyAlarm);
+
+      if (anyAlarm) {
+        const now = Date.now();
+        if (a.sound && now - lastAlarmBeepTime > 8000) {
+          lastAlarmBeepTime = now;
+          playVintageBuzzer();
         }
-        appendSerialLog(`[USB] Неуспешно свързване: ${message}`);
-        document.getElementById('lampUsb').classList.remove('on');
-        updateAllLocalInstruments();
-        renderBothCharts();
-        refreshButton.disabled = false;
-        state.serialPort = null;
-        state.mode = 'usb';
       }
     }
 
     async function disconnectSerialPort() {
+      state.serialConnected = false;
+      const hadOpenPort = Boolean(state.serialPort);
       try {
-        if (window.__TAURI__) {
+        if (hadOpenPort && window.__TAURI__?.core) {
           await window.__TAURI__.core.invoke('serial_close');
         }
+      } finally {
         state.serialPort = null;
-        state.serialReader = null;
-      } catch (e) {}
-      document.getElementById('btnRefreshPorts').disabled = false;
-      document.getElementById('lampUsb').classList.remove('on');
-      document.getElementById('usbStatusText').textContent = 'Захранването е изключено';
+        state.serialBuffer = '';
+        document.getElementById('refreshPortsBtn').disabled = false;
+        document.getElementById('portSelect').disabled = false;
+        document.getElementById('lampCp2102').classList.remove('lit');
+        document.getElementById('connectionStatusText').textContent = 'ИЗКЛЮЧЕН';
+        document.getElementById('connectionStatusText').className = 'text-stone-400 font-bold';
+        document.getElementById('usbStatusText').textContent = 'Захранването е изключено';
+        document.getElementById('btnSendManualUart').disabled = true;
+        appendSerialLog('[СИСТЕМА] Серийният порт е затворен.');
+      }
     }
 
-    /**
-     * 7. СИМУЛАТОР НА 3-ТЕ АКТИВНИ СЕНЗОРА НА ВСЕКИ 10 СЕКУНДИ
-     */
-    let simTick = 0;
-    function runSimulatorCycle() {
-      if (!state.power || state.mode !== 'sim') return;
-      simTick += 0.32;
+    async function connectSelectedSource() {
+      const portName = document.getElementById('portSelect').value;
+      const statusText = document.getElementById('connectionStatusText');
+      if (!state.power) {
+        await disconnectSerialPort();
+        return;
+      }
 
-      const tMpl = 21.12 + Math.sin(simTick) * 0.85 + (Math.random() - 0.5) * 0.14;
-      const t1865 = 19.42 + Math.sin(simTick - 0.4) * 0.75 + (Math.random() - 0.5) * 0.12;
-      const t1820 = 20.93 + Math.sin(simTick + 0.3) * 0.80 + (Math.random() - 0.5) * 0.15;
-      const pressPa = 94856.50 + Math.cos(simTick * 0.5) * 145 + (Math.random() - 0.5) * 18;
-
-      const lines = [
-        `MPL3115A2: ${tMpl >= 0 ? '+' : ''}${tMpl.toFixed(2)} C, P ${pressPa.toFixed(2)} Pa`,
-        `MAX31865: ${t1865 >= 0 ? '+' : ''}${t1865.toFixed(2)} C (R=${(100 * (1 + 0.00385 * t1865)).toFixed(2)} Ohm)`,
-        `MAX31820: ${t1820 >= 0 ? '+' : ''}${t1820.toFixed(2)}°C`
-      ];
-
-      lines.forEach((ln, idx) => {
-        setTimeout(() => {
-          parseSerialLine(ln);
-          if (idx === lines.length - 1) commitHistorySample();
-        }, idx * 80);
-      });
-    }
-
-    /**
-     * 8. ЛЕТИЩНА МЕТЕО СТАНЦИЯ (METAR)
-     */
-    async function fetchAirportMetar() {
-      const icaoEl = document.getElementById('icaoInput');
-      const icao = (icaoEl.value || 'LBSF').trim().toUpperCase();
-      icaoEl.value = icao;
-      localStorage.setItem('observatory.icao', icao);
-      const badge = document.getElementById('metarBadge');
-      badge.textContent = `ТЪРСЕНЕ ${icao}...`;
+      if (!portName) {
+        showToast('Първо изберете COM порт.');
+        await setPowerState(false);
+        return;
+      }
 
       try {
-        if (!window.__TAURI__?.core) {
-          throw new Error('Tauri native API не е наличен');
+        await window.__TAURI__.core.invoke('serial_open', { portName });
+        if (!state.power) {
+          await window.__TAURI__.core.invoke('serial_close');
+          return;
         }
-        const arr = await window.__TAURI__.core.invoke('metar_fetch', { icao });
-        if (!Array.isArray(arr) || arr.length === 0) throw new Error('Empty');
-
-        const m = arr[0];
-        const temp = typeof m.temp === 'number' ? m.temp : 14.0;
-        const dewp = typeof m.dewp === 'number' ? m.dewp : 6.0;
-        const rh = Math.round(100 * (Math.exp((17.625 * dewp) / (243.04 + dewp)) / Math.exp((17.625 * temp) / (243.04 + temp))));
-
-        state.airport = {
-          icao,
-          temp,
-          qnh: typeof m.altim === 'number' ? m.altim : 1018.0,
-          rh: Math.max(5, Math.min(100, rh)),
-          windDir: typeof m.wdir === 'number' ? m.wdir : 280,
-          windSpdKt: typeof m.wspd === 'number' ? m.wspd : 6,
-          raw: m.rawOb || `METAR ${icao}`
-        };
-        badge.textContent = `LIVE NOAA • ${icao}`;
-      } catch (e) {
-        badge.textContent = `ГРЕШКА • ПОСЛЕДНИ ДАННИ • ${icao}`;
-        appendSerialLog(`[METAR] Неуспешно обновяване за ${icao}: ${e.message || e}`);
+        state.serialPort = portName;
+        state.serialConnected = true;
+        state.serialBuffer = '';
+        document.getElementById('portSelect').disabled = true;
+        document.getElementById('refreshPortsBtn').disabled = true;
+        document.getElementById('lampCp2102').classList.add('lit');
+        document.getElementById('btnSendManualUart').disabled = false;
+        statusText.textContent = `СВЪРЗАН • ${portName}`;
+        statusText.className = 'text-emerald-300 font-bold';
+        document.getElementById('usbStatusText').textContent = `${portName} • 115200 baud, 8N1`;
+        updatePilotLamps();
+        appendSerialLog(`[USB-UART] ${portName} е отворен на 115200 baud, 8N1.`);
+        showToast(`Свързано към ${portName} на 115200 baud.`);
+        pollSerialData();
+      } catch (err) {
+        const message = typeof err === 'string' ? err : (err?.message || String(err));
+        state.serialConnected = false;
+        state.serialPort = null;
+        document.getElementById('portSelect').disabled = false;
+        document.getElementById('refreshPortsBtn').disabled = false;
+        document.getElementById('lampCp2102').classList.remove('lit');
+        document.getElementById('btnSendManualUart').disabled = true;
+        statusText.textContent = message.includes('ACCESS_DENIED')
+          ? `ДОСТЪП ЗАБРАНЕН • ${portName}`
+          : `ВРЪЗКАТА Е НЕУСПЕШНА • ${portName}`;
+        statusText.className = 'text-rose-300 font-bold';
+        appendSerialLog(`[USB] Неуспешно свързване: ${message}`);
+        updatePilotLamps();
+        showToast(`USB връзката не бе осъществена: ${message}`);
+        await setPowerState(false);
       }
-
-      renderAirportInstruments();
-      updateAirportDelta();
     }
 
-    function renderAirportInstruments() {
-      const a = state.airport;
-
-      updateMercuryColumn('airport', a.temp);
-      document.getElementById('readout_airportTemp').textContent =
-        `${a.temp >= 0 ? '+' : ''}${a.temp.toFixed(1)} °C`;
-
-      setBarometerNeedle('airport', a.qnh, 940, 1050);
-      document.getElementById('readout_airportQnh').textContent = `${Math.round(a.qnh)} hPa`;
-
-      const hygroNeedle = document.getElementById('airport_hygroNeedle');
-      if (hygroNeedle) {
-        const deg = -130 + (Math.max(0, Math.min(100, a.rh)) / 100) * 260;
-        hygroNeedle.style.transform = `rotate(${deg.toFixed(1)}deg)`;
-      }
-      document.getElementById('readout_airportRh').textContent = `${a.rh} % RH`;
-
-      const windNeedle = document.getElementById('airport_windNeedle');
-      if (windNeedle) {
-        windNeedle.style.transform = `rotate(${a.windDir}deg)`;
-      }
-      const ms = (a.windSpdKt * 0.51444).toFixed(1);
-      document.getElementById('readout_airportWind').textContent =
-        `${String(a.windDir).padStart(3, '0')}° • ${a.windSpdKt} kt (${ms} m/s)`;
-
-      document.getElementById('metarRawStrip').textContent = a.raw;
-    }
-
-    function updateAirportDelta() {
-      const dp = state.sensors.pressureHpa - state.airport.qnh;
-      document.getElementById('deltaPressLabel').textContent = `${dp >= 0 ? '+' : ''}${dp.toFixed(1)} hPa`;
-    }
-
-    function appendSerialLog(text) {
-      const strip = document.getElementById('serialLogStrip');
-      const ts = new Date().toLocaleTimeString('bg-BG', { hour12: false });
-      const row = document.createElement('div');
-      row.textContent = `[${ts}] ${text}`;
-      strip.appendChild(row);
-      while (strip.children.length > 40) strip.removeChild(strip.firstChild);
-      strip.scrollTop = strip.scrollHeight;
-    }
-
-    function flashPulseLamp() {
-      const lamp = document.getElementById('lampRx');
-      lamp.classList.add('on');
-      clearTimeout(lamp._t);
-      lamp._t = setTimeout(() => lamp.classList.remove('on'), 240);
-    }
-
-    window.addEventListener('DOMContentLoaded', async () => {
-      buildMercuryThermometer('thermoBox_max31820', '#b81d18');
-      buildMercuryThermometer('thermoBox_mpl3115',  '#1b4f9c');
-      buildMercuryThermometer('thermoBox_max31865', '#1b6e2c');
-      buildMercuryThermometer('thermoBox_airport',  '#b81d18');
-
-      buildAntiqueBarometer('localBarometerDial',   { minHpa: 940, maxHpa: 1050, prefix: 'local' });
-      buildAntiqueBarometer('airportBarometerDial', { minHpa: 940, maxHpa: 1050, prefix: 'airport' });
-      buildAirportHygrometer('airportHygrometerDial');
-      buildAntiqueCompass('airportCompassDial');
-
-      attachChartHover('tempChartCanvas', 'tempTooltip', 'temp');
-      attachChartHover('pressChartCanvas', 'pressTooltip', 'press');
-
-      const savedIcao = (localStorage.getItem('observatory.icao') || 'LBSF')
-        .trim()
-        .toUpperCase()
-        .slice(0, 4);
-      document.getElementById('icaoInput').value = savedIcao;
-
-      await refreshAuthorizedComPorts();
-
-      // Startup always starts disconnected. Do not restore a serial connection
-      // or automatically open the previously selected COM port.
-      state.power = false;
-      state.mode = 'usb';
-      state.serialPort = null;
-      document.getElementById('swMainPower').dataset.state = 'off';
-      document.body.classList.remove('power-off');
-      document.body.classList.add('power-off');
-      document.getElementById('lblMainPower').textContent = 'ИЗКЛ';
-      document.getElementById('comPortSelect').value = '';
-      document.getElementById('btnRefreshPorts').disabled = false;
-      document.getElementById('usbStatusText').textContent =
-        'Изберете COM порт';
-      document.getElementById('lampUsb').classList.remove('on');
-
-      // Превключвател ЗАХРАНВАНЕ / USB
-      const swPower = document.getElementById('swMainPower');
-      swPower.addEventListener('click', async () => {
-        const nextOn = swPower.dataset.state !== 'on';
-        swPower.dataset.state = nextOn ? 'on' : 'off';
-        state.power = nextOn;
-
-        document.body.classList.toggle('power-off', !nextOn);
-        document.getElementById('lblMainPower').textContent = nextOn ? 'ВКЛ' : 'ИЗКЛ';
-
-        if (nextOn) {
-          await connectSelectedSource();
-          updateAllLocalInstruments();
-          renderBothCharts();
-        } else {
-          await disconnectSerialPort();
-          updateAllLocalInstruments();
-          renderBothCharts();
-        }
-      });
-
-      // Превключвател ПОДСВЕТКА
-      const swBacklight = document.getElementById('swBacklight');
-      swBacklight.addEventListener('click', () => {
-        const nextOn = swBacklight.dataset.state !== 'on';
-        swBacklight.dataset.state = nextOn ? 'on' : 'off';
-        document.body.classList.toggle('lamp-lit', nextOn);
-        document.getElementById('lblBacklight').textContent = nextOn ? 'ВКЛ' : 'ИЗКЛ';
-      });
-
-      document.getElementById('comPortSelect').addEventListener('change', async () => {
-        const selected = document.getElementById('comPortSelect').value;
-        if (!selected) {
-          document.getElementById('usbStatusText').textContent =
-            'Изберете COM порт';
-        } else if (state.power) {
-          document.getElementById('usbStatusText').textContent =
-            `Избран ${selected} • натиснете превключвателя за свързване`;
-        } else {
-          document.getElementById('usbStatusText').textContent =
-            `Избран ${selected} • превключвателят е ИЗКЛ`;
-        }
-      });
-
-      document.getElementById('btnRefreshPorts').addEventListener('click', refreshAuthorizedComPorts);
-      document.getElementById('btnClearCharts').addEventListener('click', () => {
-        state.history = [];
-        document.getElementById('recordCounter').textContent = 'ЗАПИСИ НА ЛЕНТАТА: 0';
-        renderBothCharts();
-      });
-
-      document.getElementById('btnExportCsv').addEventListener('click', () => {
-        if (state.history.length === 0) return;
-        const header = 'Time,MAX31820_C,MPL3115A2_C,MAX31865_C,Pressure_hPa';
-        const rows = state.history.map(p => `${p.time},${p.max31820},${p.mpl3115Temp},${p.max31865},${p.pressureHpa}`);
-        const blob = new Blob([[header, ...rows].join('\n')], { type: 'text/csv;charset=utf-8;' });
-        const url = URL.createObjectURL(blob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `Observatory_PIC16F18325_${new Date().toISOString().slice(0,19).replace(/:/g,'-')}.csv`;
-        a.click();
-        URL.revokeObjectURL(url);
-      });
-
-      document.getElementById('btnSendManualUart').addEventListener('click', () => {
-        const inp = document.getElementById('manualUartInput');
-        if (inp.value.trim()) {
-          const line = inp.value.trim();
-          appendSerialLog(`[TX] ${line}`);
-          if (window.__TAURI__ && state.mode === 'usb') {
-            window.__TAURI__.core.invoke('serial_write', { text: line })
-              .catch(error => appendSerialLog(`[USB] Неуспешно подаване: ${error}`));
-          }
-          inp.value = '';
-        }
-      });
-
-      document.getElementById('btnFetchMetar').addEventListener('click', fetchAirportMetar);
-      window.addEventListener('resize', renderBothCharts);
-
-      fetchAirportMetar();
-
-      setInterval(() => {
-        if (state.power) fetchAirportMetar();
-      }, 300000);
-    });
-  </script>
-  <script>
-    setInterval(async () => {
+    let serialPollTimer = null;
+    let historyCommitTimer = null;
+    async function pollSerialData() {
       if (!state.power || !state.serialPort || !window.__TAURI__?.core) return;
       try {
         const chunk = await window.__TAURI__.core.invoke('serial_read');
-        if (!chunk) return;
-        appendSerialLog(`[RX] ${String(chunk).replace(/[\r\n]+$/, '')}`);
-        state.serialBuffer += chunk;
-        const lines = state.serialBuffer.split(/\r\n|\r|\n/);
-        state.serialBuffer = lines.pop() || '';
-        for (const line of lines) {
-          if (!line.trim()) continue;
-          if (parseSerialLine(line)) {
-            clearTimeout(window.__serialHistoryTimer);
-            window.__serialHistoryTimer = setTimeout(commitHistorySample, 400);
+        if (!state.power || !state.serialPort) return;
+        if (chunk) {
+          const receivedText = String(chunk).replace(/\r\n/g, '\n').replace(/\r/g, '\n').trimEnd();
+          appendSerialLog(`[RX] ${receivedText}`);
+          state.serialBuffer += chunk;
+          const lines = state.serialBuffer.split(/\r\n|\r|\n/);
+          state.serialBuffer = lines.pop() || '';
+
+          let measurementUpdated = false;
+          for (const line of lines) {
+            if (parseSerialLine(line)) measurementUpdated = true;
+          }
+          if (measurementUpdated) {
+            clearTimeout(historyCommitTimer);
+            historyCommitTimer = setTimeout(commitHistorySample, 400);
           }
         }
-      } catch (error) {
-        if (!String(error).includes('Serial port is not open')) {
-          appendSerialLog(`[USB RX] ${error}`);
+      } catch (err) {
+        const message = typeof err === 'string' ? err : (err?.message || String(err));
+        appendSerialLog(`[USB RX] ${message}`);
+        showToast(`Грешка при четене от COM порта: ${message}`);
+        await setPowerState(false);
+      }
+      clearTimeout(serialPollTimer);
+      serialPollTimer = setTimeout(pollSerialData, 500);
+    }
+
+    /* ============================================================================
+       9. УПРАВЛЕНИЕ НА ГЛАВНИЯ ШАЛТЕР ЗАХРАНВАНЕ (УПРАВЛЯВА И ПОДСВЕТКАТА)
+       ============================================================================ */
+    async function setPowerState(isOn) {
+      state.power = isOn;
+      const sw = document.getElementById('powerSwitch');
+      const lbl = document.getElementById('powerSwitchLabel');
+      sw.setAttribute('data-on', String(isOn));
+      sw.setAttribute('aria-checked', String(isOn));
+      lbl.textContent = isOn ? 'ВКЛ' : 'ИЗКЛ';
+      lbl.className = isOn
+        ? 'text-[10px] font-mono font-bold text-emerald-400'
+        : 'text-[10px] font-mono font-bold text-stone-400';
+
+      // Подсветката на всички скали и термометри следва директно захранването
+      document.body.classList.toggle('backlight-on', isOn);
+
+      updatePilotLamps();
+      refreshAllInstruments();
+      if (isOn) {
+        await connectSelectedSource();
+      } else {
+        clearTimeout(historyCommitTimer);
+        try {
+          await disconnectSerialPort();
+        } catch (error) {
+          const message = error.message || String(error);
+          appendSerialLog(`[USB] Грешка при затваряне на порта: ${message}`);
+          showToast(`COM портът не се затвори коректно: ${message}`);
         }
       }
-    }, 500);
+    }
+
+    /* ============================================================================
+       УПРАВЛЕНИЕ НА ИЗДЪРПВАЩОТО СЕ ЛИСТЧЕ С НАСТРОЙКИ
+       ============================================================================ */
+    function togglePaperDrawer(forceOpen) {
+      const drawer = document.getElementById('linedPaperDrawer');
+      const backdrop = document.getElementById('paperBackdrop');
+      const shouldOpen = typeof forceOpen === 'boolean' ? forceOpen : !drawer.classList.contains('open');
+      drawer.classList.toggle('open', shouldOpen);
+      backdrop.classList.toggle('open', shouldOpen);
+    }
+
+    function loadAlarmsFromStorage() {
+      try {
+        const raw = localStorage.getItem('pic16_antique_alarms_v1');
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          if (parsed.alarms) {
+            Object.assign(state.alarms, parsed.alarms);
+          } else {
+            Object.assign(state.alarms, parsed);
+          }
+          if (typeof parsed.historyWindow === 'number') {
+            state.historyWindow = Math.max(5, Math.min(MAX_STORED_HISTORY, parsed.historyWindow));
+          }
+        }
+      } catch (e) {}
+
+      document.getElementById('historyWindowInput').value = state.historyWindow;
+      document.getElementById('alarmSoundEnabled').checked = !!state.alarms.sound;
+      ['max31820', 'mpl3115', 'max31865', 'pressure'].forEach(key => {
+        document.getElementById(`alarm_en_${key}`).checked = !!state.alarms[key].enabled;
+        document.getElementById(`alarm_min_${key}`).value = state.alarms[key].min;
+        document.getElementById(`alarm_max_${key}`).value = state.alarms[key].max;
+      });
+    }
+
+    function saveAlarmsFromUI() {
+      const rawWindowSize = parseInt(document.getElementById('historyWindowInput').value, 10);
+      state.historyWindow = Number.isFinite(rawWindowSize)
+        ? Math.max(5, Math.min(MAX_STORED_HISTORY, rawWindowSize))
+        : 60;
+      document.getElementById('historyWindowInput').value = state.historyWindow;
+
+      state.alarms.sound = document.getElementById('alarmSoundEnabled').checked;
+      ['max31820', 'mpl3115', 'max31865', 'pressure'].forEach(key => {
+        state.alarms[key].enabled = document.getElementById(`alarm_en_${key}`).checked;
+        state.alarms[key].min = parseFloat(document.getElementById(`alarm_min_${key}`).value);
+        state.alarms[key].max = parseFloat(document.getElementById(`alarm_max_${key}`).value);
+      });
+
+      try {
+        localStorage.setItem('pic16_antique_alarms_v1', JSON.stringify({
+          alarms: state.alarms,
+          historyWindow: state.historyWindow
+        }));
+      } catch (e) {}
+
+      tempRecorder?.render();
+      pressRecorder?.render();
+      evaluateAlarms();
+      togglePaperDrawer(false);
+      showToast(`Настройките са записани (видима лента: ${state.historyWindow} измервания).`);
+    }
+
+    /* ============================================================================
+       11. ЛЕТИЩНИ METAR ДАННИ (AVIATION WEATHER API)
+       ============================================================================ */
+    async function fetchAirportMetar() {
+      const icaoInput = document.getElementById('icaoInput');
+      const icao = (icaoInput.value || 'LBSF').trim().toUpperCase();
+      icaoInput.value = icao;
+      state.airport.icao = icao;
+      localStorage.setItem('observatory.icao', icao);
+
+      const rawLabel = document.getElementById('airportMetarRaw');
+      rawLabel.textContent = `Зареждане на METAR за ${icao}...`;
+
+      try {
+        if (!window.__TAURI__?.core) throw new Error('Tauri native API не е наличен');
+        const data = await window.__TAURI__.core.invoke('metar_fetch', { icao });
+        if (!Array.isArray(data) || data.length === 0) {
+          throw new Error('Няма върнат METAR запис.');
+        }
+
+        const metar = data[0];
+        const temp = typeof metar.temp === 'number' ? metar.temp : state.airport.temp;
+        const dewpoint = typeof metar.dewp === 'number' ? metar.dewp : 9;
+        const humidity = Math.max(0, Math.min(100,
+          100 * (Math.exp((17.625 * dewpoint) / (243.04 + dewpoint)) /
+            Math.exp((17.625 * temp) / (243.04 + temp)))
+        ));
+        state.airport = {
+          icao,
+          temp,
+          press: typeof metar.altim === 'number' ? metar.altim : state.airport.press,
+          humidity,
+          windDir: typeof metar.wdir === 'number' ? metar.wdir : state.airport.windDir,
+          windSpeed: typeof metar.wspd === 'number' ? metar.wspd : state.airport.windSpeed
+        };
+        rawLabel.textContent = metar.rawOb || `METAR ${icao}`;
+        document.getElementById('airportDeltaBadge').textContent = `METAR • ${icao}`;
+        refreshAllInstruments();
+      } catch (error) {
+        rawLabel.textContent = `METAR ${icao}: няма налични данни (${error.message || error})`;
+        appendSerialLog(`[METAR] Неуспешно обновяване за ${icao}: ${error.message || error}`);
+        refreshAllInstruments();
+      }
+    }
+
+    /* ============================================================================
+       12. ИНИЦИАЛИЗАЦИЯ ПРИ ЗАРЕЖДАНЕ
+       ============================================================================ */
+    window.addEventListener('DOMContentLoaded', async () => {
+      buildMercuryThermometer('thermoBox_max31820');
+      buildMercuryThermometer('thermoBox_mpl3115');
+      buildMercuryThermometer('thermoBox_max31865');
+      buildMercuryThermometer('thermoBox_airport');
+
+      buildAntiqueBarometer('localBarometerDial', { minHpa: 940, maxHpa: 1050, prefix: 'local' });
+      buildAntiqueBarometer('airportBarometerDial', { minHpa: 940, maxHpa: 1050, prefix: 'airport' });
+
+      buildHygrometer('airportHygrometerDial');
+      buildCompassDial('airportCompassDial');
+
+      // Термограф с цветове 1:1 спрямо трите термометъра (Червен, Син, Зелен)
+      tempRecorder = setupRecorderChart({
+        canvasId: 'tempChartCanvas',
+        wrapId: 'tempChartWrap',
+        tooltipId: 'tempChartTooltip',
+        series: [
+          { key: 'max31820', label: 'MAX31820',  color: '#c81d18', unit: '°C', decimals: 2, defaultMin: 10, defaultMax: 30, minPad: 1.5 },
+          { key: 'mpl3115',  label: 'MPL3115A2', color: '#1856a8', unit: '°C', decimals: 2, defaultMin: 10, defaultMax: 30, minPad: 1.5 },
+          { key: 'max31865', label: 'MAX31865',  color: '#1b7a38', unit: '°C', decimals: 2, defaultMin: 10, defaultMax: 30, minPad: 1.5 }
+        ]
+      });
+
+      pressRecorder = setupRecorderChart({
+        canvasId: 'pressChartCanvas',
+        wrapId: 'pressChartWrap',
+        tooltipId: 'pressChartTooltip',
+        series: [
+          { key: 'pressure', label: 'Налягане', color: '#4a2511', unit: 'hPa', decimals: 2, defaultMin: 940, defaultMax: 965, minPad: 2.0 }
+        ]
+      });
+
+      document.getElementById('powerSwitch').addEventListener('click', () => setPowerState(!state.power));
+      document.getElementById('powerSwitch').addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          setPowerState(!state.power);
+        }
+      });
+
+      // Издърпващо се листче с редове за настройки
+      document.getElementById('paperPeekTab').addEventListener('click', () => togglePaperDrawer());
+      document.getElementById('paperBackdrop').addEventListener('click', () => togglePaperDrawer(false));
+      document.getElementById('saveAlarmsBtn').addEventListener('click', saveAlarmsFromUI);
+
+      loadAlarmsFromStorage();
+
+      document.getElementById('portSelect').addEventListener('change', () => {
+        const selected = document.getElementById('portSelect').value;
+        document.getElementById('usbStatusText').textContent =
+          selected ? 'Включи захранването' : 'Изберете COM порт';
+      });
+
+      document.getElementById('refreshPortsBtn').addEventListener('click', async () => {
+        await populateSerialPortsList();
+        showToast('Списъкът със серийни портове е обновен.');
+      });
+
+      document.getElementById('clearHistoryBtn').addEventListener('click', () => {
+        state.history = [];
+        document.getElementById('exportCountPreview').textContent = 'Записи: 0';
+        refreshAllInstruments();
+        showToast('Лентата на самопишещите регистратори е изчистена.');
+      });
+
+      // Горен падащ панел за експорт
+      document.getElementById('openExportDrawerBtn').addEventListener('click', () => toggleExportDrawer(true));
+      document.getElementById('closeExportDrawerBtn').addEventListener('click', () => toggleExportDrawer(false));
+      document.getElementById('exportBackdrop').addEventListener('click', () => toggleExportDrawer(false));
+      document.getElementById('exportFromInput').addEventListener('change', updateExportPreviewCount);
+      document.getElementById('exportToInput').addEventListener('change', updateExportPreviewCount);
+      document.getElementById('downloadCsvConfirmBtn').addEventListener('click', downloadFilteredCsv);
+
+      document.getElementById('fetchAirportBtn').addEventListener('click', fetchAirportMetar);
+      document.getElementById('icaoInput').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') fetchAirportMetar();
+      });
+      document.getElementById('btnSendManualUart').addEventListener('click', async () => {
+        const input = document.getElementById('manualUartInput');
+        const line = input.value.trim();
+        if (!line) return;
+        if (!state.serialConnected || !window.__TAURI__?.core) {
+          showToast('Свържете се с COM порт преди изпращане.');
+          return;
+        }
+
+        try {
+          await window.__TAURI__.core.invoke('serial_write', { text: line });
+          appendSerialLog(`[TX] ${line}`);
+          input.value = '';
+        } catch (error) {
+          const message = error.message || String(error);
+          appendSerialLog(`[TX ГРЕШКА] ${message}`);
+          showToast(`Редът не беше изпратен: ${message}`);
+        }
+      });
+      document.getElementById('manualUartInput').addEventListener('keydown', event => {
+        if (event.key === 'Enter') document.getElementById('btnSendManualUart').click();
+      });
+
+      document.querySelectorAll('.vintage-tab-btn').forEach(button => {
+        button.addEventListener('click', () => {
+          const targetId = button.dataset.tab;
+          const tabs = Array.from(document.querySelectorAll('.vintage-tab-btn'));
+          const currentIndex = tabs.findIndex(tab => tab.classList.contains('active'));
+          const targetIndex = tabs.indexOf(button);
+          const targetSection = document.getElementById(targetId);
+          const directionClass = targetIndex > currentIndex ? 'slide-from-right' : 'slide-from-left';
+
+          document.querySelectorAll('.tab-panel-section').forEach(section => {
+            section.classList.remove('slide-from-left', 'slide-from-right');
+          });
+          if (currentIndex !== targetIndex) {
+            targetSection.classList.add(directionClass);
+          }
+
+          document.querySelectorAll('.vintage-tab-btn').forEach(tab => {
+            const active = tab === button;
+            tab.classList.toggle('active', active);
+            tab.setAttribute('aria-selected', String(active));
+          });
+          document.querySelectorAll('.tab-panel-section').forEach(section => {
+            section.classList.toggle('active', section.id === targetId);
+          });
+
+          requestAnimationFrame(() => {
+            if (targetId === 'tab-recorders') {
+              tempRecorder?.render();
+              pressRecorder?.render();
+            } else {
+              refreshAllInstruments();
+            }
+          });
+        });
+      });
+
+      window.addEventListener('resize', () => {
+        if (tempRecorder) tempRecorder.render();
+        if (pressRecorder) pressRecorder.render();
+      });
+
+      await populateSerialPortsList();
+      const savedIcao = (localStorage.getItem('observatory.icao') || 'LBSF').trim().toUpperCase().slice(0, 4);
+      document.getElementById('icaoInput').value = savedIcao;
+      state.power = false;
+      state.serialConnected = false;
+      state.serialPort = null;
+      document.getElementById('powerSwitch').dataset.on = 'false';
+      document.getElementById('powerSwitch').setAttribute('aria-checked', 'false');
+      document.getElementById('powerSwitchLabel').textContent = 'ИЗКЛ';
+      document.getElementById('connectionStatusText').textContent = 'ИЗКЛЮЧЕН';
+      document.getElementById('portSelect').value = '';
+      document.getElementById('btnSendManualUart').disabled = true;
+      document.body.classList.remove('backlight-on');
+      updatePilotLamps();
+      refreshAllInstruments();
+
+      fetchAirportMetar();
+      setInterval(fetchAirportMetar, 300000);
+      serialPollTimer = setTimeout(pollSerialData, 500);
+    });
   </script>
 </body>
 </html>

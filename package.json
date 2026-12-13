@@ -2,11 +2,12 @@
   "name": "sensor-observatory-tauri",
   "version": "1.0.0",
   "description": "",
-  "type": "module",
+  "type": "commonjs",
   "private": true,
   "scripts": {
-    "dev": "tauri dev",
+    "dev": "npm run build:css && tauri dev",
     "build": "tauri build",
+    "build:css": "tailwindcss -c ./tailwind.config.js -i ./tailwind.input.css -o ./src/tailwind.generated.css --minify",
     "tauri": "tauri"
   },
   "repository": {
@@ -16,13 +17,13 @@
   "keywords": [],
   "author": "",
   "license": "ISC",
-  "type": "commonjs",
   "bugs": {
     "url": "https://github.com/Neptune4918/sensor-observatory-tauri/issues"
   },
   "homepage": "https://github.com/Neptune4918/sensor-observatory-tauri#readme",
   "devDependencies": {
-    "@tauri-apps/cli": "^2.13.1"
+    "@tauri-apps/cli": "^2.13.1",
+    "tailwindcss": "^3.4.17"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.13.0"
