@@ -1460,7 +1460,8 @@
      */
     async function refreshAuthorizedComPorts() {
       const sel = document.getElementById('comPortSelect');
-      const currentVal = sel.value;
+      const savedPort = localStorage.getItem('observatory.selectedPort');
+      const currentVal = sel.value === 'sim' && savedPort ? savedPort : sel.value;
 
       sel.innerHTML = '';
       const sim = document.createElement('option');
@@ -1512,15 +1513,17 @@
       try {
         await window.__TAURI__.core.invoke('serial_open', { portName: selVal });
         state.serialPort = selVal;
+        localStorage.setItem('observatory.selectedPort', selVal);
         state.mode = 'usb';
         document.getElementById('lampUsb').classList.add('on');
         statusEl.textContent = `USB CP2102 СВЪРЗАН • ${selVal} • 115200 BAUD`;
         appendSerialLog(`[USB-UART] Портът ${selVal} е отворен на 115200 baud, 8N1.`);
       } catch (err) {
-        statusEl.textContent = 'USB връзката не е активна';
-        appendSerialLog(`[USB] Неуспешно свързване: ${err.message}`);
+        const message = typeof err === 'string' ? err : (err?.message || String(err));
+        statusEl.textContent = `USB връзката не е активна • ${selVal}`;
+        appendSerialLog(`[USB] Неуспешно свързване: ${message}`);
         document.getElementById('lampUsb').classList.remove('on');
-        document.getElementById('comPortSelect').value = 'sim';
+        state.serialPort = null;
         state.mode = 'sim';
       }
     }
@@ -1571,13 +1574,15 @@
       const icaoEl = document.getElementById('icaoInput');
       const icao = (icaoEl.value || 'LBSF').trim().toUpperCase();
       icaoEl.value = icao;
+      localStorage.setItem('observatory.icao', icao);
       const badge = document.getElementById('metarBadge');
       badge.textContent = `ТЪРСЕНЕ ${icao}...`;
 
       try {
-        const res = await fetch(`https://aviationweather.gov/api/data/metar?ids=${encodeURIComponent(icao)}&format=json`);
-        if (!res.ok) throw new Error('HTTP ' + res.status);
-        const arr = await res.json();
+        if (!window.__TAURI__?.core) {
+          throw new Error('Tauri native API не е наличен');
+        }
+        const arr = await window.__TAURI__.core.invoke('metar_fetch', { icao });
         if (!Array.isArray(arr) || arr.length === 0) throw new Error('Empty');
 
         const m = arr[0];
@@ -1596,20 +1601,8 @@
         };
         badge.textContent = `LIVE NOAA • ${icao}`;
       } catch (e) {
-        const t = parseFloat((14.2 + (Math.random() * 3 - 1.5)).toFixed(1));
-        const q = Math.round(1016 + (Math.random() * 8 - 4));
-        const d = Math.round(Math.random() * 35) * 10;
-        const spd = Math.round(4 + Math.random() * 9);
-        state.airport = {
-          icao,
-          temp: t,
-          qnh: q,
-          rh: 58,
-          windDir: d,
-          windSpdKt: spd,
-          raw: `METAR ${icao} 122100Z ${String(d).padStart(3,'0')}${String(spd).padStart(2,'0')}KT 9999 FEW045 ${Math.round(t)}/06 Q${q} NOSIG=`
-        };
-        badge.textContent = `METAR • ${icao}`;
+        badge.textContent = `ГРЕШКА • ПОСЛЕДНИ ДАННИ • ${icao}`;
+        appendSerialLog(`[METAR] Неуспешно обновяване за ${icao}: ${e.message || e}`);
       }
 
       renderAirportInstruments();
@@ -1679,6 +1672,12 @@
 
       attachChartHover('tempChartCanvas', 'tempTooltip', 'temp');
       attachChartHover('pressChartCanvas', 'pressTooltip', 'press');
+
+      const savedIcao = (localStorage.getItem('observatory.icao') || 'LBSF')
+        .trim()
+        .toUpperCase()
+        .slice(0, 4);
+      document.getElementById('icaoInput').value = savedIcao;
 
       await refreshAuthorizedComPorts();
 

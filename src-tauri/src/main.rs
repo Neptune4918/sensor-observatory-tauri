@@ -120,6 +120,34 @@ fn serial_write(
         .map_err(|error| error.to_string())
 }
 
+#[tauri::command]
+async fn metar_fetch(icao: String) -> Result<serde_json::Value, String> {
+    let code = icao.trim().to_uppercase();
+    if code.len() != 4 {
+        return Err("ICAO кодът трябва да е точно 4 символа".to_string());
+    }
+
+    let url = format!(
+        "https://aviationweather.gov/api/data/metar?ids={}&format=json",
+        code
+    );
+    let response = reqwest::Client::new()
+        .get(&url)
+        .timeout(Duration::from_secs(15))
+        .send()
+        .await
+        .map_err(|error| error.to_string())?;
+
+    if !response.status().is_success() {
+        return Err(format!("HTTP {}", response.status()));
+    }
+
+    response
+        .json::<serde_json::Value>()
+        .await
+        .map_err(|error| error.to_string())
+}
+
 fn main() {
     tauri::Builder::default()
         .manage(Arc::new(Mutex::new(None)) as SharedPort)
@@ -127,7 +155,8 @@ fn main() {
             serial_list,
             serial_open,
             serial_close,
-            serial_write
+            serial_write,
+            metar_fetch
         ])
         .run(tauri::generate_context!())
         .expect("error while running Sensor Observatory");
