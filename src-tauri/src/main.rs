@@ -2,12 +2,9 @@
 
 use std::io::{Read, Write};
 use std::sync::{Arc, Mutex};
-use std::thread;
 use std::time::Duration;
 
 use serialport::SerialPort;
-use tauri::Emitter;
-
 type SharedPort = Arc<Mutex<Option<Box<dyn SerialPort>>>>;
 
 #[tauri::command]
@@ -24,7 +21,6 @@ fn serial_list() -> Result<Vec<String>, String> {
 #[tauri::command]
 fn serial_open(
     port_name: String,
-    app: tauri::AppHandle,
     state: tauri::State<'_, SharedPort>,
 ) -> Result<(), String> {
     {
@@ -71,53 +67,6 @@ fn serial_open(
             .map_err(|error| error.to_string())?;
         *guard = Some(port);
     }
-
-    let reader_app = app;
-    let reader_state = state.inner().clone();
-    thread::spawn(move || {
-        let mut buffer = [0u8; 1024];
-        let mut line_buffer = String::new();
-        loop {
-            let read_result = {
-                let mut guard = match reader_state.lock() {
-                    Ok(guard) => guard,
-                    Err(_) => break,
-                };
-                match guard.as_mut() {
-                    Some(reader) => reader.read(&mut buffer),
-                    None => break,
-                }
-            };
-
-            match read_result {
-                Ok(0) => thread::sleep(Duration::from_millis(20)),
-                Ok(count) => {
-                    let raw = String::from_utf8_lossy(&buffer[..count]).into_owned();
-                    let _ = reader_app.emit("serial:raw", raw.clone());
-                    line_buffer.push_str(&raw);
-                    loop {
-                        let line_end = line_buffer
-                            .find('\n')
-                            .or_else(|| line_buffer.find('\r'));
-                        let Some(index) = line_end else {
-                            break;
-                        };
-                        let line = line_buffer[..index].trim().to_string();
-                        line_buffer = line_buffer[index + 1..].to_string();
-                        if !line.is_empty() {
-                            let _ = reader_app.emit("serial:data", line);
-                        }
-                    }
-                }
-                Err(ref error) if error.kind() == std::io::ErrorKind::TimedOut => {}
-                Err(error) => {
-                    let _ = reader_app.emit("serial:status", format!("USB error: {error}"));
-                    break;
-                }
-            }
-        }
-    });
-
     Ok(())
 }
 
@@ -151,6 +100,25 @@ fn serial_write(
         .map_err(|error| error.to_string())?;
     port.flush()
         .map_err(|error| error.to_string())
+}
+
+#[tauri::command]
+fn serial_read(state: tauri::State<'_, SharedPort>) -> Result<String, String> {
+    let mut guard = state
+        .lock()
+        .map_err(|error| error.to_string())?;
+    let port = guard
+        .as_mut()
+        .ok_or_else(|| "Serial port is not open".to_string())?;
+    let mut buffer = [0u8; 1024];
+    match port.read(&mut buffer) {
+        Ok(count) if count > 0 =>
+            Ok(String::from_utf8_lossy(&buffer[..count]).into_owned()),
+        Ok(_) => Ok(String::new()),
+        Err(ref error) if error.kind() == std::io::ErrorKind::TimedOut =>
+            Ok(String::new()),
+        Err(error) => Err(error.to_string()),
+    }
 }
 
 #[tauri::command]
@@ -189,6 +157,7 @@ fn main() {
             serial_open,
             serial_close,
             serial_write,
+            serial_read,
             metar_fetch
         ])
         .run(tauri::generate_context!())

@@ -260,13 +260,17 @@
     .brass-select {
       background: linear-gradient(180deg, #26160b 0%, #140b05 100%);
       border: 1.5px solid #b58d3b;
-      color: #f5e6c4;
+      color: #ebd396;
       font-family: 'Courier Prime', monospace;
       font-size: 0.82rem;
       padding: 6px 10px;
       border-radius: 5px;
       box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.9), 0 2px 4px rgba(0, 0, 0, 0.7);
       cursor: pointer;
+    }
+    .brass-select option {
+      background: #f4ebd4;
+      color: #241505;
     }
     .brass-select:focus {
       outline: none;
@@ -1191,6 +1195,7 @@
         updateAllLocalInstruments();
         updateAirportDelta();
       }
+      return matched;
     }
 
     function updateAllLocalInstruments() {
@@ -1792,8 +1797,7 @@
         const inp = document.getElementById('manualUartInput');
         if (inp.value.trim()) {
           const line = inp.value.trim();
-          parseSerialLine(line);
-          commitHistorySample();
+          appendSerialLog(`[TX] ${line}`);
           if (window.__TAURI__ && state.mode === 'usb') {
             window.__TAURI__.core.invoke('serial_write', { text: line })
               .catch(error => appendSerialLog(`[USB] Неуспешно подаване: ${error}`));
@@ -1813,22 +1817,28 @@
     });
   </script>
   <script>
-    if (window.__TAURI__?.event) {
-      window.__TAURI__.event.listen('serial:raw', (event) => {
-        const raw = String(event.payload || '').replace(/[\r\n]+$/, '');
-        if (raw) appendSerialLog(`[RX] ${raw}`);
-      });
-      window.__TAURI__.event.listen('serial:data', (event) => {
-        if (!state.power) return;
-        parseSerialLine(event.payload);
-        clearTimeout(window.__serialHistoryTimer);
-        window.__serialHistoryTimer = setTimeout(commitHistorySample, 400);
-      });
-      window.__TAURI__.event.listen('serial:status', (event) => {
-        appendSerialLog(`[USB] ${event.payload}`);
-        document.getElementById('usbStatusText').textContent = event.payload;
-      });
-    }
+    setInterval(async () => {
+      if (!state.power || !state.serialPort || !window.__TAURI__?.core) return;
+      try {
+        const chunk = await window.__TAURI__.core.invoke('serial_read');
+        if (!chunk) return;
+        appendSerialLog(`[RX] ${String(chunk).replace(/[\r\n]+$/, '')}`);
+        state.serialBuffer += chunk;
+        const lines = state.serialBuffer.split(/\r\n|\r|\n/);
+        state.serialBuffer = lines.pop() || '';
+        for (const line of lines) {
+          if (!line.trim()) continue;
+          if (parseSerialLine(line)) {
+            clearTimeout(window.__serialHistoryTimer);
+            window.__serialHistoryTimer = setTimeout(commitHistorySample, 400);
+          }
+        }
+      } catch (error) {
+        if (!String(error).includes('Serial port is not open')) {
+          appendSerialLog(`[USB RX] ${error}`);
+        }
+      }
+    }, 500);
   </script>
 </body>
 </html>
